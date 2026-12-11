@@ -33,6 +33,10 @@ if ($isVercel) {
         $_SERVER[$key] = $val;
         putenv("{$key}={$val}");
     }
+
+    // Prevent Symfony Request from stripping `/api` base path when invoked via `/api/index.php`
+    $_SERVER['SCRIPT_NAME'] = '/index.php';
+    $_SERVER['PHP_SELF'] = '/index.php';
 }
 
 $viewPath = $_ENV['VIEW_COMPILED_PATH'] ?? $_SERVER['VIEW_COMPILED_PATH'] ?? getenv('VIEW_COMPILED_PATH');
