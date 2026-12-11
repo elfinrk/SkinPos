@@ -10,7 +10,9 @@ define('LARAVEL_START', microtime(true));
 $isVercel = (bool) ($_ENV['VERCEL'] ?? $_SERVER['VERCEL'] ?? getenv('VERCEL'));
 
 if ($isVercel) {
+    $host = $_SERVER['HTTP_HOST'] ?? $_SERVER['VERCEL_URL'] ?? 'skin-pos.vercel.app';
     $vercelOverrides = [
+        'APP_URL' => 'https://'.$host,
         'APP_CONFIG_CACHE' => '/tmp/config.php',
         'APP_EVENTS_CACHE' => '/tmp/events.php',
         'APP_PACKAGES_CACHE' => '/tmp/packages.php',
@@ -20,6 +22,14 @@ if ($isVercel) {
         'SESSION_DRIVER' => 'cookie',
         'CACHE_STORE' => 'array',
         'LOG_CHANNEL' => 'stderr',
+        'SANCTUM_STATEFUL_DOMAINS' => implode(',', array_unique(array_filter([
+            'localhost',
+            'localhost:3000',
+            '127.0.0.1',
+            '127.0.0.1:8000',
+            $host,
+            'skin-pos.vercel.app',
+        ]))),
     ];
 
     $dbHost = $_ENV['DB_HOST'] ?? $_SERVER['DB_HOST'] ?? getenv('DB_HOST') ?: '';
@@ -37,6 +47,8 @@ if ($isVercel) {
     // Prevent Symfony Request from stripping `/api` base path when invoked via `/api/index.php`
     $_SERVER['SCRIPT_NAME'] = '/index.php';
     $_SERVER['PHP_SELF'] = '/index.php';
+    $_SERVER['HTTPS'] = 'on';
+    $_SERVER['SERVER_PORT'] = 443;
 }
 
 $viewPath = $_ENV['VIEW_COMPILED_PATH'] ?? $_SERVER['VIEW_COMPILED_PATH'] ?? getenv('VIEW_COMPILED_PATH');
