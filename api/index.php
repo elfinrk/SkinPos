@@ -6,6 +6,35 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
+// On Vercel serverless, force writable /tmp paths and safe cookie/array drivers
+$isVercel = (bool) ($_ENV['VERCEL'] ?? $_SERVER['VERCEL'] ?? getenv('VERCEL'));
+
+if ($isVercel) {
+    $vercelOverrides = [
+        'APP_CONFIG_CACHE' => '/tmp/config.php',
+        'APP_EVENTS_CACHE' => '/tmp/events.php',
+        'APP_PACKAGES_CACHE' => '/tmp/packages.php',
+        'APP_ROUTES_CACHE' => '/tmp/routes.php',
+        'APP_SERVICES_CACHE' => '/tmp/services.php',
+        'VIEW_COMPILED_PATH' => '/tmp/views',
+        'SESSION_DRIVER' => 'cookie',
+        'CACHE_STORE' => 'array',
+        'LOG_CHANNEL' => 'stderr',
+    ];
+
+    $dbHost = $_ENV['DB_HOST'] ?? $_SERVER['DB_HOST'] ?? getenv('DB_HOST') ?: '';
+    if ($dbHost === '' || $dbHost === '127.0.0.1' || $dbHost === 'localhost') {
+        $vercelOverrides['DB_CONNECTION'] = 'sqlite';
+        $vercelOverrides['DB_DATABASE'] = '/tmp/database.sqlite';
+    }
+
+    foreach ($vercelOverrides as $key => $val) {
+        $_ENV[$key] = $val;
+        $_SERVER[$key] = $val;
+        putenv("{$key}={$val}");
+    }
+}
+
 $viewPath = $_ENV['VIEW_COMPILED_PATH'] ?? $_SERVER['VIEW_COMPILED_PATH'] ?? getenv('VIEW_COMPILED_PATH');
 if ($viewPath && ! is_dir($viewPath)) {
     mkdir($viewPath, 0755, true);

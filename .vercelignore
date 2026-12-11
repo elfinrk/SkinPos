@@ -1,0 +1,12 @@
+Tugas
+_legacy_nextjs
+node_modules
+vendor
+public/build
+tests
+.env
+.env.*
+!.env.example
+storage/*.key
+storage/logs/*
+*.log
