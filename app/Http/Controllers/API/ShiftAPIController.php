@@ -26,16 +26,18 @@ class ShiftAPIController extends BaseController
     public function open(OpenShiftRequest $request): JsonResponse
     {
         $validated = $request->validated();
+        $user = $request->user();
 
-        $shift = CashierShift::currentOpen($validated['cashier_name']);
+        $shift = CashierShift::currentOpen($user);
         $shift->update([
-            'cashier_id' => $validated['cashier_name'],
+            'user_id' => $user?->id,
+            'cashier_id' => ($validated['cashier_name'] ?? null) ?: ($user?->name ?? 'Kasir'),
             'starting_cash' => (int) $validated['starting_cash'],
         ]);
 
         return $this->sendResponse(
             (new ShiftResource($shift->fresh()))->resolve(),
-            "Modal shift {$validated['cashier_name']} diperbarui."
+            "Modal shift {$shift->cashier_id} diperbarui."
         );
     }
 
@@ -44,9 +46,15 @@ class ShiftAPIController extends BaseController
         $validated = $request->validated();
 
         $closedShift = DB::transaction(function () use ($validated, $request) {
-            $shift = CashierShift::where('status', 'open')->lockForUpdate()->latest('id')->first();
+            $user = $request->user();
+            $shift = CashierShift::where('status', 'open')
+                ->when($user, fn ($q) => $q->where('user_id', $user->id))
+                ->lockForUpdate()
+                ->latest('id')
+                ->first();
+
             if (! $shift) {
-                $shift = CashierShift::currentOpen($request->user()?->name ?? 'Kasir');
+                $shift = CashierShift::currentOpen($user);
             }
 
             $shiftCompleted = Order::where('shift_id', $shift->id)

@@ -16,32 +16,61 @@ class SkinposSeeder extends Seeder
 {
     public function run(): void
     {
+        User::whereIn('email', ['cashier@skinpos.id', 'manager@skinpos.id', 'marketing@skinpos.id'])->delete();
+
         $users = [
             [
-                'name' => 'Kasir',
-                'email' => 'cashier@skinpos.id',
-                'role' => 'Cashier',
-                'is_active' => true,
-                'password' => Hash::make('cashier123'),
-            ],
-            [
-                'name' => 'Manager',
-                'email' => 'manager@skinpos.id',
+                'name' => 'Elfin',
+                'username' => 'elfin',
+                'email' => 'elfin@skinpos.id',
                 'role' => 'Manager',
                 'is_active' => true,
                 'password' => Hash::make('manager123'),
             ],
             [
-                'name' => 'Marketing',
-                'email' => 'marketing@skinpos.id',
+                'name' => 'Sahwa Fidya',
+                'username' => 'sahwa',
+                'email' => 'sahwa@skinpos.id',
+                'role' => 'Cashier',
+                'is_active' => true,
+                'password' => Hash::make('cashier123'),
+            ],
+            [
+                'name' => 'Elberth Natan',
+                'username' => 'elberth',
+                'email' => 'elberth@skinpos.id',
                 'role' => 'Marketing',
                 'is_active' => true,
                 'password' => Hash::make('marketing123'),
             ],
+            [
+                'name' => 'Henny Silvia',
+                'username' => 'henny',
+                'email' => 'henny@skinpos.id',
+                'role' => 'Cashier',
+                'is_active' => true,
+                'password' => Hash::make('cashier123'),
+            ],
+            [
+                'name' => 'Kayla Azhwa',
+                'username' => 'kayla',
+                'email' => 'kayla@skinpos.id',
+                'role' => 'Marketing',
+                'is_active' => true,
+                'password' => Hash::make('marketing123'),
+            ],
+            [
+                'name' => 'Naura Zulfa',
+                'username' => 'naura',
+                'email' => 'naura@skinpos.id',
+                'role' => 'Manager',
+                'is_active' => true,
+                'password' => Hash::make('manager123'),
+            ],
         ];
 
         foreach ($users as $user) {
-            User::updateOrCreate(['email' => $user['email']], $user);
+            User::updateOrCreate(['username' => $user['username']], $user);
         }
 
         $items = [
@@ -120,15 +149,17 @@ class SkinposSeeder extends Seeder
         ];
 
         foreach ($items as $item) {
-            Item::updateOrCreate(
+            Item::firstOrCreate(
                 ['sku' => $item['sku']],
                 array_merge($item, ['is_critical_stock' => $item['type'] === 'Produk' && $item['stock'] < 5])
             );
         }
 
+        Member::whereIn('phone', ['08123456789', '08987654321'])->delete();
+
         $members = [
-            ['phone' => '08123456789', 'name' => 'Nanda', 'birth_date' => '1998-05-12', 'discount_rate' => 0.1000],
-            ['phone' => '08987654321', 'name' => 'Sarah', 'birth_date' => '2001-11-23', 'discount_rate' => 0.1500],
+            ['phone' => '081294788957', 'name' => 'Natan', 'birth_date' => '1998-05-12', 'discount_rate' => 0.1000],
+            ['phone' => '0895324947770', 'name' => 'Fidya', 'birth_date' => '2001-11-23', 'discount_rate' => 0.1500],
         ];
 
         foreach ($members as $member) {
@@ -180,7 +211,7 @@ class SkinposSeeder extends Seeder
             StockAuditLog::create([
                 'item_id' => 'P01',
                 'item_name' => 'Serum Vitamin C',
-                'user_name' => 'Gudang',
+                'user_name' => 'Sahwa Fidya',
                 'change_type' => 'masuk',
                 'quantity' => 50,
                 'reason' => 'Restock Mingguan',
@@ -191,7 +222,7 @@ class SkinposSeeder extends Seeder
             StockAuditLog::create([
                 'item_id' => 'P03',
                 'item_name' => 'Facial Wash Acne',
-                'user_name' => 'Elberth',
+                'user_name' => 'Elberth Natan',
                 'change_type' => 'keluar',
                 'quantity' => 2,
                 'reason' => 'Barang Rusak (Bocor)',

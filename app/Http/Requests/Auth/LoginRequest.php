@@ -33,8 +33,23 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email'],
+            'username' => ['required_without:email', 'nullable', 'string'],
+            'email' => ['required_without:username', 'nullable', 'string'],
             'password' => ['required', 'string'],
+        ];
+    }
+
+    /**
+     * Resolve login identifier (username or email fallback).
+     */
+    protected function loginCredentials(): array
+    {
+        $identifier = trim((string) ($this->input('username') ?: $this->input('email')));
+        $field = str_contains($identifier, '@') ? 'email' : 'username';
+
+        return [
+            $field => Str::lower($identifier),
+            'password' => (string) $this->input('password'),
         ];
     }
 
@@ -47,11 +62,16 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $credentials = $this->loginCredentials();
+        $errorField = $this->has('username') ? 'username' : 'email';
+
+        if (! Auth::attempt($credentials, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
+            $failedMsg = trans('auth.failed');
+
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                $errorField => $failedMsg === 'auth.failed' ? 'Password salah.' : $failedMsg,
             ]);
         }
 
@@ -59,7 +79,7 @@ class LoginRequest extends FormRequest
             Auth::logout();
 
             throw ValidationException::withMessages([
-                'email' => 'Akun Anda sedang dinonaktifkan oleh Manager.',
+                $errorField => 'Akun Anda sedang dinonaktifkan oleh Manager.',
             ]);
         }
 
@@ -80,9 +100,10 @@ class LoginRequest extends FormRequest
         event(new Lockout($this));
 
         $seconds = RateLimiter::availableIn($this->throttleKey());
+        $errorField = $this->has('username') ? 'username' : 'email';
 
         throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
+            $errorField => __('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
@@ -98,14 +119,15 @@ class LoginRequest extends FormRequest
             return $this->throttleKey;
         }
 
-        $email = $this->input('email');
+        $identifier = Str::lower(trim((string) ($this->input('username') ?: $this->input('email'))));
+        $field = str_contains($identifier, '@') ? 'email' : 'username';
 
-        $user = is_string($email) && $email !== ''
-            ? Auth::getProvider()->retrieveByCredentials(['email' => $email])
+        $user = $identifier !== ''
+            ? Auth::getProvider()->retrieveByCredentials([$field => $identifier])
             : null;
 
         return $this->throttleKey = $user
             ? 'user:'.$user->getAuthIdentifier().'|'.$this->ip()
-            : Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+            : Str::transliterate($identifier.'|'.$this->ip());
     }
 }

@@ -1,20 +1,15 @@
 <?php
 
-test('registration screen can be rendered', function () {
-    $response = $this->get('/register');
+test('public registration is disabled so staff accounts are strictly managed by Manager', function () {
+    $this->get('/register')->assertNotFound();
 
-    $response->assertStatus(200);
-});
-
-test('new users can register', function () {
-    $response = $this->post('/register', [
-        'name' => 'Test User',
-        'email' => 'test@example.com',
-        'role' => 'Cashier',
+    $this->post('/register', [
+        'name' => 'Rogue Manager',
+        'email' => 'rogue@skinpos.id',
+        'role' => 'Manager',
         'password' => 'password',
         'password_confirmation' => 'password',
-    ]);
+    ])->assertNotFound();
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('cashier.index', absolute: false));
+    $this->assertGuest();
 });

@@ -8,11 +8,11 @@ test('login screen can be rendered', function () {
     $response->assertStatus(200);
 });
 
-test('users can authenticate using the login screen', function () {
-    $user = User::factory()->create(['role' => 'Cashier']);
+test('users can authenticate using the login screen with username', function () {
+    $user = User::factory()->create(['role' => 'Cashier', 'username' => 'kasirtest']);
 
     $response = $this->post('/login', [
-        'email' => $user->email,
+        'username' => 'kasirtest',
         'password' => 'password',
     ]);
 
@@ -20,14 +20,15 @@ test('users can authenticate using the login screen', function () {
     $response->assertRedirect(route('cashier.index', absolute: false));
 });
 
-test('users can not authenticate with invalid password', function () {
-    $user = User::factory()->create();
+test('users can not authenticate with invalid password and get password salah message', function () {
+    $user = User::factory()->create(['username' => 'kasirtest2']);
 
-    $this->post('/login', [
-        'email' => $user->email,
+    $response = $this->post('/login', [
+        'username' => 'kasirtest2',
         'password' => 'wrong-password',
     ]);
 
+    $response->assertSessionHasErrors(['username' => 'Password salah.']);
     $this->assertGuest();
 });
 

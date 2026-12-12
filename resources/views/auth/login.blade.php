@@ -5,11 +5,11 @@
 @section('content')
 <div
     x-data="{
-        email: @js(old('email', '')),
+        username: @js(old('username', '')),
         password: '',
         showPassword: false,
-        fillDemo(email, pass) {
-            this.email = email;
+        fillDemo(username, pass) {
+            this.username = username;
             this.password = pass;
         }
     }"
@@ -17,16 +17,8 @@
 >
     <div class="w-full max-w-md bg-white rounded-3xl shadow-sm border border-rose-100/80 p-8 lg:p-10">
         <!-- LOGO & HEADER -->
-        <div class="flex flex-col items-center justify-center mb-7">
-            <div class="w-14 h-14 bg-[#FF0055] text-white rounded-2xl flex items-center justify-center mb-3.5 shadow-md">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
-                </svg>
-            </div>
-            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">SkinPOS</h1>
-            <p class="text-[#FF0055] text-[10px] font-black uppercase tracking-[0.2em] mt-1">
-                Esthetic Rosereve Japan
-            </p>
+        <div class="flex flex-col items-center justify-center mb-6">
+            <x-brand-logo variant="lockup" subtitle="Esthetic Rosereve Japan" />
         </div>
 
         @if (session('status'))
@@ -48,16 +40,16 @@
             @csrf
 
             <div>
-                <label for="email" class="text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-1.5">Email</label>
+                <label for="username" class="text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-1.5">Username</label>
                 <input
-                    id="email"
-                    type="email"
-                    name="email"
-                    x-model="email"
+                    id="username"
+                    type="text"
+                    name="username"
+                    x-model="username"
                     required
                     autofocus
                     autocomplete="username"
-                    placeholder="nama@skinpos.id"
+                    placeholder="Masukkan username (contoh: elfin)"
                     class="w-full bg-[#FAFAFA] border border-slate-200 text-slate-800 px-4 py-3 rounded-2xl outline-none focus:border-[#FF0055] focus:bg-white font-bold text-xs"
                 >
             </div>
@@ -104,25 +96,28 @@
             </button>
         </form>
 
-        <!-- QUICK FILL DEMO -->
+        <!-- QUICK FILL AKUN TIM -->
         <div class="mt-6 pt-5 border-t border-slate-100">
-            <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-center mb-2.5">Isi Cepat Akun Demo</p>
+            <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-center mb-2.5">Isi Cepat Akun Staf</p>
             <div class="grid grid-cols-3 gap-2">
-                <button type="button" @click="fillDemo('cashier@skinpos.id', 'cashier123')" class="py-2 px-2 rounded-xl bg-rose-50 hover:bg-[#FF0055] text-[#FF0055] hover:text-white text-[10px] font-black uppercase transition-colors">
-                    Kasir
+                <button type="button" @click="fillDemo('sahwa', 'cashier123')" class="py-2 px-2 rounded-xl bg-rose-50 hover:bg-[#FF0055] text-[#FF0055] hover:text-white text-[10px] font-black transition-colors flex flex-col items-center justify-center leading-tight">
+                    <span class="uppercase">Sahwa</span>
+                    <span class="text-[8px] font-bold opacity-75">Kasir</span>
                 </button>
-                <button type="button" @click="fillDemo('manager@skinpos.id', 'manager123')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-800 text-slate-700 hover:text-white text-[10px] font-black uppercase transition-colors">
-                    Manager
+                <button type="button" @click="fillDemo('elfin', 'manager123')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-800 text-slate-700 hover:text-white text-[10px] font-black transition-colors flex flex-col items-center justify-center leading-tight">
+                    <span class="uppercase">Elfin</span>
+                    <span class="text-[8px] font-bold opacity-75">Manager</span>
                 </button>
-                <button type="button" @click="fillDemo('marketing@skinpos.id', 'marketing123')" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-[10px] font-black uppercase transition-colors">
-                    Marketing
+                <button type="button" @click="fillDemo('elberth', 'marketing123')" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-[10px] font-black transition-colors flex flex-col items-center justify-center leading-tight">
+                    <span class="uppercase">Elberth</span>
+                    <span class="text-[8px] font-bold opacity-75">Marketing</span>
                 </button>
             </div>
         </div>
     </div>
 
     <p class="mt-6 text-[9px] font-bold text-slate-400 uppercase tracking-[0.2em]">
-        SkinPOS System • Laravel 12 + Breeze
+        cemamut pos • Esthetic Rosereve Japan
     </p>
 </div>
 @endsection

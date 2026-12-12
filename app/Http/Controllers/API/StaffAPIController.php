@@ -12,7 +12,7 @@ class StaffAPIController extends BaseController
 {
     public function index(): JsonResponse
     {
-        $staff = User::orderBy('role')->orderBy('name')->get(['id', 'name', 'email', 'role', 'is_active']);
+        $staff = User::orderBy('role')->orderBy('name')->get(['id', 'name', 'username', 'email', 'role', 'is_active']);
 
         return $this->sendResponse($staff, 'Data karyawan berhasil diambil.');
     }
@@ -20,17 +20,20 @@ class StaffAPIController extends BaseController
     public function store(StoreStaffRequest $request): JsonResponse
     {
         $validated = $request->validated();
+        $username = strtolower($validated['username']);
+        $email = $validated['email'] ?? "{$username}@skinpos.id";
 
         $user = User::create([
             'name' => $validated['name'],
-            'email' => $validated['email'],
+            'username' => $username,
+            'email' => $email,
             'role' => $validated['role'],
             'is_active' => true,
             'password' => Hash::make($validated['password']),
         ]);
 
         return $this->sendResponse(
-            $user->only(['id', 'name', 'email', 'role', 'is_active']),
+            $user->only(['id', 'name', 'username', 'email', 'role', 'is_active']),
             'Akun karyawan berhasil dibuat.',
             201
         );
@@ -45,7 +48,7 @@ class StaffAPIController extends BaseController
         $user->update(['is_active' => ! $user->is_active]);
 
         return $this->sendResponse(
-            $user->only(['id', 'name', 'email', 'role', 'is_active']),
+            $user->only(['id', 'name', 'username', 'email', 'role', 'is_active']),
             $user->is_active ? 'Akun karyawan diaktifkan.' : 'Akun karyawan dinonaktifkan.'
         );
     }

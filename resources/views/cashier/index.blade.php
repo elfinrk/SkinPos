@@ -9,7 +9,6 @@
         orders: @js($initialOrders),
         members: @js($initialMembers),
         promos: @js($initialPromos),
-        stockLogs: @js($initialStockLogs),
         cashMovements: @js($initialCashMovements),
         therapists: @js($initialTherapists),
         settings: @js($initialSettings),
@@ -22,11 +21,11 @@
     <div class="flex h-screen bg-[#F8FAFC] text-slate-800 overflow-hidden">
             <!-- SIDEBAR -->
             <aside class="bg-white flex flex-col h-full shrink-0 border-r border-slate-200 z-20 transition-all duration-200" :class="isSidebarOpen ? 'w-[250px]' : 'w-0 opacity-0 overflow-hidden border-none'">
-                <div class="h-20 flex items-center px-7 border-b border-slate-100 shrink-0 w-[250px]">
-                    <div class="w-10 h-10 rounded-2xl bg-[#FF0055] flex items-center justify-center shadow-lg shadow-rose-500/20 mr-3 text-white font-black text-sm">POS</div>
+                <div class="h-20 flex items-center px-6 border-b border-slate-100 shrink-0 w-[250px] gap-3">
+                    <x-brand-logo variant="mark" />
                     <div>
-                        <span class="font-extrabold text-slate-800 text-xl tracking-tight block leading-none">Kasir<span class="text-[#FF0055]">.</span></span>
-                        <span class="text-[8px] font-bold text-slate-400 uppercase tracking-[0.2em]">SkinPOS Terminal</span>
+                        <span class="font-extrabold text-slate-800 text-lg tracking-tight block leading-none">cemamut <span class="text-[#FF0055]">pos</span></span>
+                        <span class="text-[8px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-1 block">Terminal Kasir</span>
                     </div>
                 </div>
 
@@ -34,42 +33,47 @@
                     <p class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Menu Utama</p>
 
                     <button type="button" @click="activeTab = 'kasir'" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all font-bold text-sm" :class="activeTab === 'kasir' ? 'bg-[#FF0055] text-white shadow-md' : 'text-slate-500 hover:bg-slate-50'">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" /></svg>
                         <span>Terminal Kasir</span>
                     </button>
 
                     <button type="button" @click="activeTab = 'openbills'" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all font-bold text-sm" :class="activeTab === 'openbills' ? 'bg-[#FF0055] text-white shadow-md' : 'text-slate-500 hover:bg-slate-50'">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z" /></svg>
                         <span>Open Bill</span>
                         <span x-show="openBills.length > 0" x-text="openBills.length" class="ml-auto text-[10px] px-2.5 py-0.5 rounded-full font-black" :class="activeTab === 'openbills' ? 'bg-white/30 text-white' : 'bg-amber-100 text-amber-700'"></span>
                     </button>
 
                     <button type="button" @click="activeTab = 'stok'" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all font-bold text-sm" :class="activeTab === 'stok' ? 'bg-[#FF0055] text-white shadow-md' : 'text-slate-500 hover:bg-slate-50'">
-                        <span>Stok &amp; Opname</span>
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" /></svg>
+                        <span>Cek Stok</span>
                     </button>
 
                     <button type="button" @click="activeTab = 'void'" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all font-bold text-sm" :class="activeTab === 'void' ? 'bg-[#FF0055] text-white shadow-md' : 'text-slate-500 hover:bg-slate-50'">
-                        <span>Riwayat &amp; Laporan</span>
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                        <span>Riwayat Transaksi</span>
                     </button>
 
                     <button type="button" @click="activeTab = 'members'" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all font-bold text-sm" :class="activeTab === 'members' ? 'bg-[#FF0055] text-white shadow-md' : 'text-slate-500 hover:bg-slate-50'">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" /></svg>
                         <span>Data Anggota</span>
                     </button>
 
                     <div class="pt-4 mt-4 border-t border-slate-100 space-y-1">
                         <p class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Operasional</p>
                         <button type="button" @click="showCashDrawerModal = true" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-sm text-slate-500 hover:bg-slate-50">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z" /></svg>
                             <span>Kas Masuk / Keluar</span>
                         </button>
                         <button type="button" @click="showHelpCenter = true" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-sm text-slate-500 hover:bg-slate-50">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z" /></svg>
                             <span>Pusat Bantuan</span>
                         </button>
-                        <a href="{{ route('profile.edit') }}" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-sm text-slate-500 hover:bg-slate-50">
-                            <span>Profil Akun</span>
-                        </a>
                     </div>
                 </nav>
 
                 <div class="p-5 border-t border-slate-100 shrink-0 w-[250px]">
                     <button type="button" @click="showLogoutConfirm = true" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-all text-sm font-bold">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" /></svg>
                         <span>Keluar</span>
                     </button>
                 </div>
@@ -89,19 +93,26 @@
                     </div>
 
                     <div class="flex items-center gap-3">
-                        <button type="button" @click="syncData(); showToast('info', 'Sinkronisasi', 'Data diperbarui dari server.')" class="hidden sm:inline-flex px-3 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-600">
-                            Refresh
+                        <button type="button" @click="syncData(); showToast('info', 'Sinkronisasi', 'Data diperbarui dari server.')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-600">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
+                            <span>Refresh</span>
                         </button>
-                        <button type="button" @click="openShiftInput = { cashierName: cashierName, initialFloat: initialFloat > 0 ? formatInputRibuan(initialFloat) : '' }; showOpenShiftModal = true" class="hidden md:inline-flex px-3.5 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700" x-text="'Modal: ' + formatRupiah(initialFloat)">
+                        <button type="button" @click="openShiftInput = { cashierName: cashierName, initialFloat: initialFloat > 0 ? formatInputRibuan(initialFloat) : '' }; showOpenShiftModal = true" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700">
+                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3" /></svg>
+                            <span x-text="'Modal: ' + formatRupiah(initialFloat)"></span>
                         </button>
                         <div class="hidden lg:flex items-center gap-2 bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl">
+                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
                             <span class="text-[12px] font-bold text-slate-600 tabular-nums" x-text="currentTime"></span>
                         </div>
-                        <button type="button" @click="closeShiftInput = { actualCash: '', note: '' }; showCloseShiftModal = true" class="px-4 py-2 bg-rose-50 text-[#FF0055] hover:bg-[#FF0055] hover:text-white rounded-xl text-xs font-bold transition-all border border-rose-100">
-                            Tutup Shift
+                        <button type="button" @click="closeShiftInput = { actualCash: '', note: '' }; showCloseShiftModal = true" class="px-4 py-2 bg-rose-50 text-[#FF0055] hover:bg-[#FF0055] hover:text-white rounded-xl text-xs font-bold transition-all border border-rose-100 inline-flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>
+                            <span>Tutup Shift</span>
                         </button>
-                        <div class="flex items-center gap-2 bg-rose-50 border border-rose-100 pl-2.5 pr-3.5 py-1.5 rounded-full">
-                            <div class="w-7 h-7 rounded-full bg-[#FF0055] flex items-center justify-center text-white font-black text-xs shrink-0">K</div>
+                        <div class="flex items-center gap-2 bg-rose-50 border border-rose-100 pl-2 pr-3.5 py-1.5 rounded-full">
+                            <div class="w-7 h-7 rounded-full bg-[#FF0055] flex items-center justify-center text-white shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>
+                            </div>
                             <div class="text-left hidden md:block">
                                 <p class="text-[11px] font-black text-slate-800 leading-none" x-text="cashierName || '{{ auth()->user()->name }}'"></p>
                                 <p class="text-[9px] font-bold text-slate-400 mt-0.5 leading-none" x-text="'Shift: ' + (shiftStartTime || '-')"></p>
@@ -117,18 +128,20 @@
                             <div class="p-6 pb-2">
                                 <div class="flex flex-col md:flex-row gap-3 mb-3 items-stretch">
                                     <div class="flex-1 relative">
-                                        <input type="text" x-model="searchQuery" placeholder="Cari layanan atau produk (SKU / Nama)..." class="w-full pl-4 pr-10 py-3.5 rounded-2xl bg-white border border-slate-200 outline-none text-sm font-bold focus:border-[#FF0055] text-slate-700">
+                                        <svg class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
+                                        <input type="text" x-model="searchQuery" placeholder="Cari layanan atau produk (SKU / Nama)..." class="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-white border border-slate-200 outline-none text-sm font-bold focus:border-[#FF0055] text-slate-700">
                                         <button x-show="searchQuery" type="button" @click="searchQuery = ''" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold">✕</button>
                                     </div>
 
                                     <div class="w-full md:w-[290px] relative">
+                                        <svg class="w-4 h-4 text-[#FF0055] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z" /></svg>
                                         <input
                                             type="text"
                                             x-model="memberPhone"
                                             @focus="showMemberDropdown = true"
                                             @input="showMemberDropdown = true; if (activeMember && memberPhone !== activeMember.name) activeMember = null;"
                                             placeholder="Cari Nama / No. Telp VIP..."
-                                            class="w-full px-4 py-3.5 rounded-2xl border text-[13px] font-bold outline-none border-slate-200 bg-white focus:border-[#FF0055] text-slate-700"
+                                            class="w-full pl-11 pr-4 py-3.5 rounded-2xl border text-[13px] font-bold outline-none border-slate-200 bg-white focus:border-[#FF0055] text-slate-700"
                                         >
                                         <div x-show="showMemberDropdown && memberPhone.trim()" @click.outside="showMemberDropdown = false" class="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-slate-100 z-50 overflow-hidden max-h-48 overflow-y-auto">
                                             <template x-for="m in filteredMembers" :key="m.phone">
@@ -259,8 +272,20 @@
                                         </template>
                                     </div>
                                     <div class="flex items-center justify-between gap-2 px-1">
-                                        <span class="text-[10px] font-bold text-slate-400 uppercase">Diskon Tambahan (Rp)</span>
-                                        <input type="text" x-model="manualDiscountInput" @input="manualDiscountInput = formatInputRibuan($event.target.value)" placeholder="0" class="w-32 px-3 py-1.5 border border-slate-200 rounded-xl text-xs font-bold text-right bg-slate-50 focus:bg-white focus:border-[#FF0055] outline-none">
+                                        <span class="text-[10px] font-bold text-slate-400 uppercase">Diskon Tambahan (%)</span>
+                                        <div class="relative w-28">
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                max="100"
+                                                step="1"
+                                                x-model="manualDiscountInput"
+                                                @input="if (Number(manualDiscountInput) > 100) manualDiscountInput = '100'; if (Number(manualDiscountInput) < 0) manualDiscountInput = '0';"
+                                                placeholder="0"
+                                                class="w-full pl-3 pr-7 py-1.5 border border-slate-200 rounded-xl text-xs font-bold text-right bg-slate-50 focus:bg-white focus:border-[#FF0055] outline-none"
+                                            >
+                                            <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-black text-slate-400 pointer-events-none">%</span>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -268,7 +293,7 @@
                                     <div class="flex justify-between text-slate-400 uppercase"><span>Subtotal</span><span class="text-slate-700" x-text="formatRupiah(subtotal)"></span></div>
                                     <div x-show="activeMember" class="flex justify-between text-emerald-500 uppercase"><span>Diskon VIP</span><span x-text="'-' + formatRupiah(memberDiscountAmount)"></span></div>
                                     <div x-show="appliedVoucher" class="flex justify-between text-emerald-500 uppercase"><span x-text="'Voucher (' + (appliedVoucher?.name || '') + ')'"></span><span x-text="'-' + formatRupiah(voucherDiscountAmount)"></span></div>
-                                    <div x-show="manualDiscountAmount > 0" class="flex justify-between text-emerald-500 uppercase"><span>Diskon Tambahan</span><span x-text="'-' + formatRupiah(manualDiscountAmount)"></span></div>
+                                    <div x-show="manualDiscountAmount > 0" class="flex justify-between text-emerald-500 uppercase"><span x-text="'Diskon Tambahan (' + manualDiscountPercent + '%)'"></span><span x-text="'-' + formatRupiah(manualDiscountAmount)"></span></div>
                                     <div x-show="serviceChargeAmount > 0" class="flex justify-between text-slate-500 uppercase"><span x-text="'Service (' + settings.service_charge_rate + '%)'"></span><span x-text="formatRupiah(serviceChargeAmount)"></span></div>
                                     <div x-show="taxAmount > 0" class="flex justify-between text-slate-500 uppercase"><span x-text="'Pajak PPN (' + settings.tax_rate + '%)'"></span><span x-text="formatRupiah(taxAmount)"></span></div>
                                 </div>
@@ -346,84 +371,14 @@
                         </div>
                     </div>
 
-                    <!-- TAB: STOK & OPNAME -->
-                    <div x-show="activeTab === 'stok'" x-cloak class="h-full p-6 lg:p-10 flex flex-col lg:flex-row gap-8 bg-[#F4F7FA] overflow-y-auto">
-                        <div class="w-full lg:w-[390px] shrink-0">
-                            <div class="bg-white p-7 rounded-[2rem] border border-slate-200 shadow-sm">
-                                <h3 class="font-extrabold text-slate-800 mb-5 text-sm uppercase tracking-widest">Mutasi &amp; Stok Opname</h3>
-                                <div class="grid grid-cols-3 p-1 bg-slate-50 border border-slate-100 rounded-2xl mb-5 gap-1">
-                                    <button type="button" @click="stockType = 'masuk'" class="py-2.5 rounded-xl text-[11px] font-bold uppercase" :class="stockType === 'masuk' ? 'bg-white text-emerald-600 shadow-sm border border-slate-200' : 'text-slate-400'">Masuk</button>
-                                    <button type="button" @click="stockType = 'keluar'" class="py-2.5 rounded-xl text-[11px] font-bold uppercase" :class="stockType === 'keluar' ? 'bg-white text-rose-600 shadow-sm border border-slate-200' : 'text-slate-400'">Keluar</button>
-                                    <button type="button" @click="stockType = 'opname'" class="py-2.5 rounded-xl text-[11px] font-bold uppercase" :class="stockType === 'opname' ? 'bg-white text-blue-600 shadow-sm border border-slate-200' : 'text-slate-400'">Opname</button>
-                                </div>
-                                <form @submit.prevent="handleStockMutation()" class="space-y-4">
-                                    <div>
-                                        <label class="text-[10px] font-bold text-slate-400 uppercase mb-1.5 block">Item Produk</label>
-                                        <select x-model="stockInput.id" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-[13px] font-bold bg-[#FAFAFA]">
-                                            <option value="">-- Pilih SKU --</option>
-                                            <template x-for="i in inventory.filter(x => !isServiceItem(x))" :key="i.id">
-                                                <option :value="i.id" x-text="i.name + ' (' + i.id + ' • Stok: ' + i.stock + ')'"></option>
-                                            </template>
-                                        </select>
-                                    </div>
-
-                                    <div x-show="stockType !== 'opname'">
-                                        <label class="text-[10px] font-bold text-slate-400 uppercase mb-1.5 block">Jumlah Produk / Pcs</label>
-                                        <input type="number" min="1" x-model="stockInput.qty" placeholder="0" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-[13px] font-bold bg-[#FAFAFA]">
-                                    </div>
-
-                                    <div x-show="stockType === 'opname'" class="space-y-3">
-                                        <div x-show="opnameSelectedItem" class="p-3 bg-blue-50 border border-blue-100 rounded-xl text-xs font-bold text-blue-800 flex justify-between">
-                                            <span>Stok Tercatat di Sistem:</span>
-                                            <span x-text="(opnameSelectedItem?.stock ?? 0) + ' unit'"></span>
-                                        </div>
-                                        <div>
-                                            <label class="text-[10px] font-bold text-slate-400 uppercase mb-1.5 block">Stok Fisik Aktual (Hasil Hitung Rak)</label>
-                                            <input type="number" min="0" x-model="stockInput.physicalStock" placeholder="Masukkan stok fisik..." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-[13px] font-bold bg-[#FAFAFA]">
-                                        </div>
-                                    </div>
-
-                                    <div x-show="stockType === 'masuk'" class="space-y-3">
-                                        <div>
-                                            <label class="text-[10px] font-bold text-slate-400 uppercase mb-1.5 block">Nama Supplier (Opsional)</label>
-                                            <input type="text" x-model="stockInput.supplierName" placeholder="Contoh: PT Rosereve Indonesia" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-[13px] font-bold bg-[#FAFAFA]">
-                                        </div>
-                                        <div class="relative">
-                                            <label class="text-[10px] font-bold text-slate-400 uppercase mb-1.5 block">Tanggal Kedaluwarsa</label>
-                                            <button type="button" @click="showStockExpPicker = !showStockExpPicker" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-[#FAFAFA] text-[13px] font-bold flex items-center justify-between text-left">
-                                                <span :class="stockInput.expDate ? 'text-slate-800' : 'text-slate-400'" x-text="stockInput.expDate || 'Pilih Tanggal (DD/MM/YYYY)'"></span>
-                                                <span>📅</span>
-                                            </button>
-                                            <div x-show="showStockExpPicker" @click.outside="showStockExpPicker = false" class="absolute top-full mt-2 left-0 w-full bg-white border border-slate-200 rounded-2xl shadow-xl p-4 z-50 space-y-3">
-                                                <div class="grid grid-cols-3 gap-2">
-                                                    <select x-model="stockExpDay" class="px-2 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-[#FAFAFA]"><option value="">Hari</option><template x-for="d in 31" :key="d"><option :value="String(d).padStart(2, '0')" x-text="String(d).padStart(2, '0')"></option></template></select>
-                                                    <select x-model="stockExpMonth" class="px-2 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-[#FAFAFA]"><option value="">Bulan</option><template x-for="m in 12" :key="m"><option :value="String(m).padStart(2, '0')" x-text="String(m).padStart(2, '0')"></option></template></select>
-                                                    <select x-model="stockExpYear" class="px-2 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-[#FAFAFA]"><option value="">Tahun</option><template x-for="y in 10" :key="y"><option :value="String(new Date().getFullYear() + y - 1)" x-text="new Date().getFullYear() + y - 1"></option></template></select>
-                                                </div>
-                                                <button type="button" @click="showStockExpPicker = false" class="w-full py-2 bg-[#FF0055] text-white rounded-lg text-[10px] font-bold uppercase">Terapkan</button>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div x-show="stockType === 'keluar'">
-                                        <label class="text-[10px] font-bold text-slate-400 uppercase mb-1.5 block">Alasan Keluar</label>
-                                        <select x-model="stockInput.reason" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-[13px] font-bold bg-[#FAFAFA]">
-                                            <option value="rusak">Barang Rusak</option>
-                                            <option value="expired">Expired</option>
-                                            <option value="tester">Tester</option>
-                                        </select>
-                                    </div>
-
-                                    <button type="submit" class="w-full py-4 bg-[#FF0055] text-white rounded-xl font-bold text-[11px] tracking-[0.2em] uppercase hover:bg-[#D40048] shadow-lg">
-                                        Simpan Perubahan
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-
+                    <!-- TAB: CEK STOK (READ-ONLY) -->
+                    <div x-show="activeTab === 'stok'" x-cloak class="h-full p-6 lg:p-10 flex flex-col bg-[#F4F7FA] overflow-y-auto">
                         <div class="flex-1 bg-white rounded-[2rem] border border-slate-200 overflow-hidden flex flex-col shadow-sm">
-                            <div class="p-7 border-b border-slate-100 flex justify-between items-center bg-white">
-                                <h3 class="font-extrabold text-slate-800 text-sm uppercase tracking-widest">Status Inventaris</h3>
+                            <div class="p-7 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3 bg-white">
+                                <div>
+                                    <h3 class="font-extrabold text-slate-800 text-sm uppercase tracking-widest">Status Inventaris (Read-Only)</h3>
+                                    <p class="text-[11px] font-semibold text-slate-400 mt-1">Mutasi stok masuk/keluar, opname, dan tanggal kedaluwarsa hanya dikelola oleh Manager.</p>
+                                </div>
                                 <span class="text-[9px] font-bold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full uppercase border border-emerald-100">Aktif / Terkini</span>
                             </div>
                             <div class="flex-1 overflow-y-auto">
@@ -461,10 +416,9 @@
                     <!-- TAB: RIWAYAT & VOID -->
                     <div x-show="activeTab === 'void'" x-cloak class="h-full p-6 lg:p-10 overflow-y-auto bg-[#F4F7FA]">
                         <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-                            <h2 class="text-xl font-bold text-slate-800">Riwayat Penjualan</h2>
-                            <div class="flex gap-3">
-                                <button type="button" @click="handleDownloadPDF()" class="bg-slate-800 text-white px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-widest hover:bg-[#FF0055]">Cetak PDF</button>
-                                <button type="button" @click="handleDownloadExcel()" class="bg-emerald-600 text-white px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-widest hover:bg-emerald-700">Unduh Excel</button>
+                            <div>
+                                <h2 class="text-xl font-bold text-slate-800">Riwayat Penjualan Shift &amp; Hari Ini</h2>
+                                <p class="text-[11px] font-semibold text-slate-400 mt-0.5">Cetak ulang struk atau ajukan void. Export laporan lengkap hanya tersedia di Dashboard Manager.</p>
                             </div>
                         </div>
 

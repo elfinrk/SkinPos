@@ -22,15 +22,19 @@ class EnsureUserHasRole
         }
 
         if (! in_array($user->role, $roles, true)) {
-            if ($request->expectsJson()) {
+            $allowed = implode(', ', $roles);
+            $message = "Halaman atau fitur ini khusus untuk role {$allowed}.";
+
+            if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Anda tidak memiliki hak akses untuk fitur ini.',
                 ], 403);
             }
 
-            return redirect($user->portalRoute())
-                ->with('error', 'Anda tidak memiliki akses ke portal tersebut.');
+            return response()->view('errors.403', [
+                'message' => $message,
+            ], 403);
         }
 
         return $next($request);

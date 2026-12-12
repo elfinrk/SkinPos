@@ -30,7 +30,7 @@ class ManagerController extends Controller
             'initialCashMovements' => CashMovementResource::collection(CashMovement::orderByDesc('id')->limit(100)->get())->resolve(),
             'initialTherapists' => TherapistResource::collection(Therapist::orderBy('name')->get())->resolve(),
             'initialSettings' => StoreSetting::current(),
-            'initialStaff' => User::orderBy('role')->orderBy('name')->get(['id', 'name', 'email', 'role', 'is_active']),
+            'initialStaff' => User::orderBy('role')->orderBy('name')->get(['id', 'name', 'username', 'email', 'role', 'is_active']),
         ]);
     }
 }

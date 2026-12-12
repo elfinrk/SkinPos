@@ -15,7 +15,7 @@ test('health endpoint returns ok and sync endpoint returns unified payload', fun
         ->assertOk()
         ->assertJsonPath('ok', true);
 
-    $manager = User::where('email', 'manager@skinpos.id')->firstOrFail();
+    $manager = User::where('email', 'elfin@skinpos.id')->firstOrFail();
 
     $this->actingAs($manager)
         ->getJson('/api/sync')
@@ -37,41 +37,58 @@ test('health endpoint returns ok and sync endpoint returns unified payload', fun
         ]);
 });
 
-test('each seeded role redirects to its portal and blocks unauthorized portals', function () {
-    $cashier = User::where('email', 'cashier@skinpos.id')->firstOrFail();
-    $manager = User::where('email', 'manager@skinpos.id')->firstOrFail();
-    $marketing = User::where('email', 'marketing@skinpos.id')->firstOrFail();
+test('each seeded role accesses only its portal and unauthorized url or api access is blocked with 403', function () {
+    $cashier = User::where('email', 'sahwa@skinpos.id')->firstOrFail();
+    $manager = User::where('email', 'elfin@skinpos.id')->firstOrFail();
+    $marketing = User::where('email', 'elberth@skinpos.id')->firstOrFail();
 
     $this->actingAs($cashier)->get('/cashier')
         ->assertOk()
         ->assertSee('KERANJANG')
-        ->assertDontSee('BUKA SHIFT KASIR');
-    $this->actingAs($cashier)->get('/manager')->assertRedirect('/cashier');
-    $this->actingAs($cashier)->get('/marketing')->assertRedirect('/cashier');
+        ->assertDontSee('BUKA SHIFT KASIR')
+        ->assertDontSee('Mutasi &amp; Stok Opname')
+        ->assertDontSee('Cetak PDF')
+        ->assertDontSee('Unduh Excel');
+    $this->actingAs($cashier)->get('/manager')->assertForbidden();
+    $this->actingAs($cashier)->get('/marketing')->assertForbidden();
+    $this->actingAs($cashier)->getJson('/api/shifts')->assertForbidden();
+    $this->actingAs($cashier)->getJson('/api/stock-logs')->assertForbidden();
+    $this->actingAs($cashier)->getJson('/api/staff')->assertForbidden();
 
-    $this->actingAs($manager)->get('/manager')->assertOk();
-    $this->actingAs($manager)->get('/cashier')->assertRedirect('/manager');
+    $cashierSync = $this->actingAs($cashier)->getJson('/api/sync')->assertOk();
+    expect($cashierSync->json('data'))->not->toHaveKeys(['shifts', 'stockLogs', 'staff']);
+    expect($cashierSync->json('data.inventory.0'))->not->toHaveKey('cost_price');
+
+    $this->actingAs($manager)->get('/manager')
+        ->assertOk()
+        ->assertSee('Segmentasi Demografi Pelanggan');
+    $this->actingAs($manager)->get('/cashier')->assertForbidden();
+    $this->actingAs($manager)->get('/marketing')->assertForbidden();
 
     $this->actingAs($marketing)->get('/marketing')->assertOk();
-    $this->actingAs($marketing)->get('/manager')->assertRedirect('/marketing');
+    $this->actingAs($marketing)->get('/manager')->assertForbidden();
+    $this->actingAs($marketing)->get('/cashier')->assertForbidden();
+    $this->actingAs($marketing)->getJson('/api/orders')->assertForbidden();
+    $this->actingAs($marketing)->getJson('/api/shifts')->assertForbidden();
+    $this->actingAs($marketing)->getJson('/api/stock-logs')->assertForbidden();
 
     expect(User::where('role', 'AdminIT')->exists())->toBeFalse();
 });
 
 test('cashier can open shift, checkout with member, voucher, variant price, split payment, cash movement, and close shift', function () {
-    $cashier = User::where('email', 'cashier@skinpos.id')->firstOrFail();
+    $cashier = User::where('email', 'sahwa@skinpos.id')->firstOrFail();
 
     $this->actingAs($cashier)
         ->postJson('/api/shifts/open', [
-            'cashier_name' => 'Sarah Amelia',
+            'cashier_name' => 'Elfin',
             'starting_cash' => 500000,
         ])
         ->assertOk()
-        ->assertJsonPath('data.cashierName', 'Sarah Amelia');
+        ->assertJsonPath('data.cashierName', 'Elfin');
 
-    // P01 Normal (30ml) = 120000 x 2 = 240000; Nanda (10% = 24000) + PRM-01 (20% = 48000) => grandTotal = 168000
+    // P01 Normal (30ml) = 120000 x 2 = 240000; Natan (10% = 24000) + PRM-01 (20% = 48000) => grandTotal = 168000
     // Split payment: Cash 100000 + QRIS 68000
-    $this->actingAs($cashier)
+    $checkoutRes = $this->actingAs($cashier)
         ->postJson('/api/orders', [
             'items' => [
                 [
@@ -82,7 +99,7 @@ test('cashier can open shift, checkout with member, voucher, variant price, spli
                     'variant' => 'Normal (30ml)',
                 ],
             ],
-            'member_phone' => '08123456789',
+            'member_phone' => '081294788957',
             'voucher_code' => 'PRM-01',
             'payment_method' => 'Split',
             'payments' => [
@@ -92,10 +109,12 @@ test('cashier can open shift, checkout with member, voucher, variant price, spli
         ])
         ->assertCreated()
         ->assertJsonPath('data.subtotal', 240000)
-        ->assertJsonPath('data.totalCost', 140000)
         ->assertJsonPath('data.discountAmount', 72000)
         ->assertJsonPath('data.grandTotal', 168000)
         ->assertJsonPath('data.paymentMethod', 'Split');
+
+    expect($checkoutRes->json('data'))->not->toHaveKey('totalCost')
+        ->and(Order::find($checkoutRes->json('data.id'))->total_cost)->toBe(140000);
 
     $item = Item::find('P01');
     expect($item->stock)->toBe(8)
@@ -125,8 +144,8 @@ test('cashier can open shift, checkout with member, voucher, variant price, spli
 });
 
 test('cashier can hold open bill, assign therapist with tax and service charge, and settle open bill without double stock deduction', function () {
-    $cashier = User::where('email', 'cashier@skinpos.id')->firstOrFail();
-    $manager = User::where('email', 'manager@skinpos.id')->firstOrFail();
+    $cashier = User::where('email', 'sahwa@skinpos.id')->firstOrFail();
+    $manager = User::where('email', 'elfin@skinpos.id')->firstOrFail();
 
     // Configure 10% tax and 5% service charge
     $this->actingAs($manager)
@@ -184,7 +203,7 @@ test('cashier can hold open bill, assign therapist with tax and service charge, 
 });
 
 test('cashier cannot checkout expired product', function () {
-    $cashier = User::where('email', 'cashier@skinpos.id')->firstOrFail();
+    $cashier = User::where('email', 'sahwa@skinpos.id')->firstOrFail();
 
     $this->actingAs($cashier)
         ->postJson('/api/orders', [
@@ -204,12 +223,22 @@ test('cashier cannot checkout expired product', function () {
         ->assertJsonPath('success', false);
 });
 
-test('cashier stock mutation, stock opname, and void approval restore stock properly', function () {
-    $cashier = User::where('email', 'cashier@skinpos.id')->firstOrFail();
-    $manager = User::where('email', 'manager@skinpos.id')->firstOrFail();
+test('only manager can mutate stock or opname, cashier is blocked, and void approval restores stock properly', function () {
+    $cashier = User::where('email', 'sahwa@skinpos.id')->firstOrFail();
+    $manager = User::where('email', 'elfin@skinpos.id')->firstOrFail();
 
-    // Mutate stock in with supplier
+    // Cashier is strictly forbidden from mutating stock or changing expiry date
     $this->actingAs($cashier)
+        ->postJson('/api/inventory/mutate', [
+            'sku' => 'P02',
+            'type' => 'masuk',
+            'qty' => 5,
+            'exp_date' => '31/12/2029',
+        ])
+        ->assertForbidden();
+
+    // Manager mutates stock in with supplier and expiry date
+    $this->actingAs($manager)
         ->postJson('/api/inventory/mutate', [
             'sku' => 'P02',
             'type' => 'masuk',
@@ -220,8 +249,8 @@ test('cashier stock mutation, stock opname, and void approval restore stock prop
         ->assertOk()
         ->assertJsonPath('data.stock', 20);
 
-    // Stok opname adjusts physical stock directly
-    $this->actingAs($cashier)
+    // Manager stok opname adjusts physical stock directly
+    $this->actingAs($manager)
         ->postJson('/api/inventory/mutate', [
             'sku' => 'P02',
             'type' => 'opname',
@@ -231,8 +260,8 @@ test('cashier stock mutation, stock opname, and void approval restore stock prop
         ->assertOk()
         ->assertJsonPath('data.stock', 18);
 
-    // Mutate stock out exceeding current stock should fail
-    $this->actingAs($cashier)
+    // Manager mutate stock out exceeding current stock should fail
+    $this->actingAs($manager)
         ->postJson('/api/inventory/mutate', [
             'sku' => 'P02',
             'type' => 'keluar',
@@ -269,8 +298,8 @@ test('cashier stock mutation, stock opname, and void approval restore stock prop
 });
 
 test('manager can manage master catalog items and staff accounts, and marketing manages promotions', function () {
-    $manager = User::where('email', 'manager@skinpos.id')->firstOrFail();
-    $marketing = User::where('email', 'marketing@skinpos.id')->firstOrFail();
+    $manager = User::where('email', 'elfin@skinpos.id')->firstOrFail();
+    $marketing = User::where('email', 'elberth@skinpos.id')->firstOrFail();
 
     // Manager creates & updates catalog item
     $this->actingAs($manager)
@@ -297,11 +326,11 @@ test('manager can manage master catalog items and staff accounts, and marketing 
         ->assertOk()
         ->assertJsonPath('data.price', 165000);
 
-    // Manager creates staff and toggles inactive
+    // Manager creates staff with username and toggles inactive
     $staffRes = $this->actingAs($manager)
         ->postJson('/api/staff', [
             'name' => 'Kasir Baru',
-            'email' => 'kasir2@skinpos.id',
+            'username' => 'kasir2',
             'role' => 'Cashier',
             'password' => 'secret123',
         ])
@@ -329,36 +358,53 @@ test('manager can manage master catalog items and staff accounts, and marketing 
         ->assertJsonPath('data.status', 'Inactive');
     $this->actingAs($marketing)->deleteJson("/api/promotions/{$code}")->assertOk();
     expect(Promotion::find($code))->toBeNull();
+
+    // Marketing can also register new VIP member and load Marketing analytics UI
+    $this->actingAs($marketing)
+        ->postJson('/api/members', [
+            'name' => 'VIP Marketing Test',
+            'phone' => '08111222333',
+            'dob' => '1999-03-14',
+            'discount' => 15,
+        ])
+        ->assertCreated();
+
+    $this->actingAs($marketing)->get('/marketing')
+        ->assertOk()
+        ->assertSee('Peringkat Performa Kampanye Voucher')
+        ->assertSee('Tambah Anggota VIP Baru');
 });
 
 test('two shifts on the same day are isolated and open bills can be cancelled with manual discount support', function () {
-    $cashier = User::where('email', 'cashier@skinpos.id')->firstOrFail();
+    $cashier = User::where('email', 'sahwa@skinpos.id')->firstOrFail();
 
     // Shift 1
     $this->actingAs($cashier)->postJson('/api/shifts/open', [
-        'cashier_name' => 'Kasir Pagi',
+        'cashier_name' => 'Elfin Pagi',
         'starting_cash' => 200000,
     ])->assertOk();
 
+    // P03 = 65000, manual_discount_percent = 10% (6500) => grandTotal = 58500
     $o1 = $this->actingAs($cashier)->postJson('/api/orders', [
         'items' => [['id' => 'P03', 'name' => 'Facial Wash Acne', 'price' => 65000, 'qty' => 1, 'variant' => 'Normal']],
-        'manual_discount_amount' => 5000,
+        'manual_discount_percent' => 10,
         'payment_method' => 'Cash',
-        'amount_paid' => 60000,
+        'amount_paid' => 58500,
     ])->assertCreated()
-        ->assertJsonPath('data.grandTotal', 60000);
+        ->assertJsonPath('data.discountAmount', 6500)
+        ->assertJsonPath('data.grandTotal', 58500);
 
     expect($o1->json('data.id'))->toStartWith('INV-'.now()->format('Ymd').'-');
 
     $this->actingAs($cashier)->postJson('/api/shifts/close', [
-        'actual_cash' => 260000,
+        'actual_cash' => 258500,
     ])->assertCreated()
-        ->assertJsonPath('data.cashSales', 60000)
-        ->assertJsonPath('data.expectedCash', 260000);
+        ->assertJsonPath('data.cashSales', 58500)
+        ->assertJsonPath('data.expectedCash', 258500);
 
-    // Shift 2 on same day must NOT include Shift 1's 60000 cash sales
+    // Shift 2 on same day must NOT include Shift 1's 58500 cash sales
     $this->actingAs($cashier)->postJson('/api/shifts/open', [
-        'cashier_name' => 'Kasir Sore',
+        'cashier_name' => 'Henny Silvia',
         'starting_cash' => 100000,
     ])->assertOk();
 
@@ -392,17 +438,54 @@ test('two shifts on the same day are isolated and open bills can be cancelled wi
     expect(Item::find('P03')->stock)->toBe($stockBefore);
 });
 
-test('deactivated staff cannot log in via breeze', function () {
+test('deactivated staff cannot log in via breeze and active sessions are blocked immediately', function () {
     $inactive = User::factory()->create([
+        'username' => 'nonaktif',
         'email' => 'nonaktif@skinpos.id',
         'role' => 'Cashier',
         'is_active' => false,
     ]);
 
     $this->post('/login', [
-        'email' => $inactive->email,
+        'username' => $inactive->username,
         'password' => 'password',
-    ])->assertSessionHasErrors('email');
+    ])->assertSessionHasErrors('username');
 
     $this->assertGuest();
+
+    $this->actingAs($inactive)->getJson('/api/sync')->assertForbidden();
+    $this->actingAs($inactive)->get('/cashier')->assertRedirect('/login');
+});
+
+test('expired csrf token on login recovers smoothly without 419 dead-end page', function () {
+    $this->app['env'] = 'local';
+
+    $this->withSession(['_token' => 'valid-token'])
+        ->post('/login', [
+            '_token' => 'stale-token',
+            'username' => 'sahwa',
+            'password' => 'cashier123',
+        ])
+        ->assertRedirect('/login')
+        ->assertSessionHasErrors('username');
+});
+
+test('each logged-in cashier gets an isolated shift under their own account name', function () {
+    $sahwa = User::where('username', 'sahwa')->firstOrFail();
+    $henny = User::where('username', 'henny')->firstOrFail();
+
+    $this->actingAs($sahwa)->get('/cashier')
+        ->assertOk()
+        ->assertSee('Sahwa Fidya');
+
+    $this->actingAs($henny)->get('/cashier')
+        ->assertOk()
+        ->assertSee('Henny Silvia');
+
+    $sahwaSync = $this->actingAs($sahwa)->getJson('/api/sync')->assertOk();
+    $hennySync = $this->actingAs($henny)->getJson('/api/sync')->assertOk();
+
+    expect($sahwaSync->json('data.activeShift.cashierName'))->toBe('Sahwa Fidya')
+        ->and($hennySync->json('data.activeShift.cashierName'))->toBe('Henny Silvia')
+        ->and($sahwaSync->json('data.activeShift.id'))->not->toBe($hennySync->json('data.activeShift.id'));
 });

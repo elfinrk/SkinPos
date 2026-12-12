@@ -9,6 +9,7 @@ class CashierShift extends Model
     protected $table = 'cashier_shifts';
 
     protected $fillable = [
+        'user_id',
         'cashier_id',
         'status',
         'starting_cash',
@@ -48,18 +49,43 @@ class CashierShift extends Model
     }
 
     /**
-     * Retrieve the currently open shift or create a fresh one (Majoo-style shift isolation).
+     * Retrieve the currently open shift for the authenticated cashier or create a fresh one.
      */
-    public static function currentOpen(string $defaultCashierName = 'Kasir'): self
+    public static function currentOpen(User|string|null $owner = null): self
     {
-        $open = static::where('status', 'open')->latest('id')->first();
+        if ($owner instanceof User) {
+            $open = static::where('status', 'open')
+                ->where('user_id', $owner->id)
+                ->latest('id')
+                ->first();
+
+            if ($open) {
+                return $open;
+            }
+
+            return static::create([
+                'user_id' => $owner->id,
+                'cashier_id' => $owner->name,
+                'status' => 'open',
+                'starting_cash' => 0,
+                'shift_start' => now()->format('H.i'),
+                'shift_date' => now()->format('d/m/Y'),
+                'opened_at' => now(),
+            ]);
+        }
+
+        $name = $owner ?: 'Kasir';
+        $open = static::where('status', 'open')
+            ->where('cashier_id', $name)
+            ->latest('id')
+            ->first();
 
         if ($open) {
             return $open;
         }
 
         return static::create([
-            'cashier_id' => $defaultCashierName,
+            'cashier_id' => $name,
             'status' => 'open',
             'starting_cash' => 0,
             'shift_start' => now()->format('H.i'),

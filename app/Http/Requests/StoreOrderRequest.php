@@ -28,6 +28,7 @@ class StoreOrderRequest extends FormRequest
             'items.*.note' => ['nullable', 'string', 'max:255'],
             'member_phone' => ['nullable', 'string', 'exists:members,phone'],
             'voucher_code' => ['nullable', 'string', 'exists:promotions,code'],
+            'manual_discount_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'manual_discount_amount' => ['nullable', 'integer', 'min:0'],
             'payment_method' => ['nullable', 'string', Rule::in(['Cash', 'QRIS', 'Debit', 'Lainnya', 'Split'])],
             'payments' => ['nullable', 'array'],

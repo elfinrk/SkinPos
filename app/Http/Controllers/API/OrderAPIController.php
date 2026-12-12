@@ -18,9 +18,21 @@ use Illuminate\Support\Facades\DB;
 
 class OrderAPIController extends BaseController
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $orders = Order::orderByDesc('created_at')->orderByDesc('order_number')->get();
+        $user = $request->user();
+        $query = Order::orderByDesc('created_at')->orderByDesc('order_number');
+
+        if ($user?->role === 'Cashier') {
+            $shift = CashierShift::currentOpen($user);
+            $query->where(function ($q) use ($shift) {
+                $q->where('shift_id', $shift->id)
+                    ->orWhere('status', 'pending')
+                    ->orWhereDate('created_at', today());
+            });
+        }
+
+        $orders = $query->get();
 
         return $this->sendResponse(
             OrderResource::collection($orders),
@@ -170,7 +182,12 @@ class OrderAPIController extends BaseController
                     }
                 }
 
-                $manualDiscount = max(0, (int) ($validated['manual_discount_amount'] ?? 0));
+                if (isset($validated['manual_discount_percent']) && $validated['manual_discount_percent'] !== null) {
+                    $manualPct = min(100, max(0, (float) $validated['manual_discount_percent']));
+                    $manualDiscount = (int) round($subtotal * ($manualPct / 100));
+                } else {
+                    $manualDiscount = max(0, (int) ($validated['manual_discount_amount'] ?? 0));
+                }
                 $discountAmount = min($subtotal, $memberDiscount + $voucherDiscount + $manualDiscount);
                 $netAfterDiscount = max(0, $subtotal - $discountAmount);
 
@@ -234,7 +251,7 @@ class OrderAPIController extends BaseController
                     $payments = [];
                 }
 
-                $activeShift = CashierShift::currentOpen($request->user()?->name ?? 'Kasir');
+                $activeShift = CashierShift::currentOpen($request->user());
                 $cashierName = ($validated['cashier_name'] ?? null)
                     ?: $activeShift->cashier_id;
 
@@ -409,14 +426,18 @@ class OrderAPIController extends BaseController
 
     public function rejectVoid(Order $order): JsonResponse
     {
+        $restoredStatus = (! empty($order->payments_json) || $order->amount_paid !== null)
+            ? 'completed'
+            : 'pending';
+
         $order->update([
-            'status' => 'pending',
+            'status' => $restoredStatus,
             'cancel_reason' => null,
         ]);
 
         return $this->sendResponse(
             new OrderResource($order),
-            'Permintaan pembatalan ditolak; pesanan dikembalikan ke antrean.'
+            'Permintaan pembatalan ditolak; status transaksi dipulihkan.'
         );
     }
 

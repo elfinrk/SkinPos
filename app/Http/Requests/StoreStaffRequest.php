@@ -17,7 +17,8 @@ class StoreStaffRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'min:2', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'username' => ['required', 'string', 'lowercase', 'alpha_dash', 'min:3', 'max:60', 'unique:'.User::class.',username'],
+            'email' => ['nullable', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'role' => ['required', 'string', Rule::in(['Cashier', 'Marketing', 'Manager'])],
             'password' => ['required', 'string', 'min:6'],
         ];
@@ -27,7 +28,9 @@ class StoreStaffRequest extends FormRequest
     {
         return [
             'name.required' => 'Nama karyawan wajib diisi.',
-            'email.required' => 'Email wajib diisi.',
+            'username.required' => 'Username wajib diisi.',
+            'username.alpha_dash' => 'Username hanya boleh berisi huruf, angka, tanda hubung (-), atau garis bawah (_).',
+            'username.unique' => 'Username sudah digunakan akun lain.',
             'email.unique' => 'Email sudah digunakan akun lain.',
             'password.min' => 'Password minimal 6 karakter.',
         ];

@@ -7,12 +7,20 @@ use App\Http\Resources\CashMovementResource;
 use App\Models\CashierShift;
 use App\Models\CashMovement;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class CashMovementAPIController extends BaseController
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $movements = CashMovement::orderByDesc('id')->limit(100)->get();
+        $query = CashMovement::orderByDesc('id');
+
+        if ($request->user()?->role === 'Cashier') {
+            $shift = CashierShift::currentOpen($request->user());
+            $query->where('shift_id', $shift->id);
+        }
+
+        $movements = $query->limit(100)->get();
 
         return $this->sendResponse(
             CashMovementResource::collection($movements),
@@ -23,7 +31,7 @@ class CashMovementAPIController extends BaseController
     public function store(StoreCashMovementRequest $request): JsonResponse
     {
         $validated = $request->validated();
-        $shift = CashierShift::currentOpen($validated['cashier_name'] ?? $request->user()?->name ?? 'Kasir');
+        $shift = CashierShift::currentOpen($request->user());
 
         $movement = CashMovement::create([
             'cashier_id' => ($validated['cashier_name'] ?? null) ?: $shift->cashier_id,

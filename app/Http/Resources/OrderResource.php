@@ -9,6 +9,8 @@ class OrderResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $isManager = $request->user()?->role === 'Manager';
+
         return [
             'id' => $this->order_number,
             'order_number' => $this->order_number,
@@ -21,7 +23,7 @@ class OrderResource extends JsonResource
             'items' => $this->items_json ?? [],
             'member' => $this->member_json,
             'subtotal' => (int) $this->subtotal,
-            'totalCost' => (int) $this->total_cost,
+            'totalCost' => $this->when($isManager, (int) $this->total_cost),
             'discountAmount' => (int) $this->discount_amount,
             'manualDiscountAmount' => (int) $this->manual_discount_amount,
             'taxAmount' => (int) $this->tax_amount,

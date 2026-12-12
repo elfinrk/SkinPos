@@ -196,7 +196,6 @@ export function registerSkinposPortals(Alpine) {
         orders: initial.orders || [],
         members: initial.members || [],
         promos: initial.promos || [],
-        stockLogs: initial.stockLogs || [],
         cashMovements: initial.cashMovements || [],
         therapists: initial.therapists || [],
         settings: initial.settings || { clinic_name: 'Esthetic Rosereve Japan', tax_rate: 0, service_charge_rate: 0 },
@@ -245,13 +244,6 @@ export function registerSkinposPortals(Alpine) {
         selectedVariant: null,
         highValueDeleteTarget: null,
 
-        stockType: 'masuk',
-        stockInput: { id: '', qty: '', physicalStock: '', reason: 'rusak', supplierName: '', expDate: '' },
-        showStockExpPicker: false,
-        stockExpDay: '',
-        stockExpMonth: '',
-        stockExpYear: String(new Date().getFullYear()),
-
         showCashDrawerModal: false,
         cashMovementForm: { type: 'in', amount: '', reason: '' },
 
@@ -293,10 +285,6 @@ export function registerSkinposPortals(Alpine) {
                     this.newMember.dob = '';
                 }
             });
-
-            this.$watch('stockExpDay', () => this.syncStockExpFromPicker());
-            this.$watch('stockExpMonth', () => this.syncStockExpFromPicker());
-            this.$watch('stockExpYear', () => this.syncStockExpFromPicker());
         },
 
         updateClock() {
@@ -313,14 +301,6 @@ export function registerSkinposPortals(Alpine) {
             }
         },
 
-        syncStockExpFromPicker() {
-            if (this.stockExpDay && this.stockExpMonth && this.stockExpYear) {
-                this.stockInput.expDate = `${this.stockExpDay}/${this.stockExpMonth}/${this.stockExpYear}`;
-            } else {
-                this.stockInput.expDate = '';
-            }
-        },
-
         async syncData() {
             try {
                 const res = await window.axios.get('/api/sync');
@@ -329,7 +309,6 @@ export function registerSkinposPortals(Alpine) {
                 this.orders = d.orders || [];
                 this.members = d.members || [];
                 this.promos = d.promotions || [];
-                this.stockLogs = d.stockLogs || [];
                 this.cashMovements = d.cashMovements || [];
                 this.therapists = d.therapists || [];
                 if (d.settings) this.settings = d.settings;
@@ -401,8 +380,13 @@ export function registerSkinposPortals(Alpine) {
             return this.activeMember ? Math.round(this.subtotal * this.activeMember.discount) : 0;
         },
 
+        get manualDiscountPercent() {
+            const pct = Number(String(this.manualDiscountInput || '').replace(/[^\d.]/g, '')) || 0;
+            return Math.min(100, Math.max(0, pct));
+        },
+
         get manualDiscountAmount() {
-            return parseInputRibuan(this.manualDiscountInput);
+            return Math.round(this.subtotal * (this.manualDiscountPercent / 100));
         },
 
         get discountAmount() {
@@ -486,10 +470,6 @@ export function registerSkinposPortals(Alpine) {
 
         get expectedCash() {
             return this.initialFloat + this.todayCashSales + this.todayCashIn - this.todayCashOut;
-        },
-
-        get opnameSelectedItem() {
-            return this.inventory.find((i) => i.id === this.stockInput.id) || null;
         },
 
         async handleOpenShift() {
@@ -705,6 +685,7 @@ export function registerSkinposPortals(Alpine) {
                     })),
                     member_phone: this.activeMember ? this.activeMember.phone : null,
                     voucher_code: this.appliedVoucher ? this.appliedVoucher.id : null,
+                    manual_discount_percent: this.manualDiscountPercent,
                     manual_discount_amount: this.manualDiscountAmount,
                     cashier_name: this.cashierName || null,
                 });
@@ -779,6 +760,7 @@ export function registerSkinposPortals(Alpine) {
                     })),
                     member_phone: this.activeMember ? this.activeMember.phone : null,
                     voucher_code: this.appliedVoucher ? this.appliedVoucher.id : null,
+                    manual_discount_percent: this.manualDiscountPercent,
                     manual_discount_amount: this.manualDiscountAmount,
                     payment_method: this.isSplitPayment ? 'Split' : this.paymentMethod,
                     payments: payloadPayments,
@@ -894,40 +876,6 @@ export function registerSkinposPortals(Alpine) {
             printWindow.document.close();
         },
 
-        async handleStockMutation() {
-            if (!this.stockInput.id) {
-                return this.showToast('error', 'Error', 'Silakan pilih item produk.');
-            }
-            if (this.stockType === 'opname') {
-                if (this.stockInput.physicalStock === '' || Number(this.stockInput.physicalStock) < 0) {
-                    return this.showToast('error', 'Error', 'Masukkan stok fisik aktual untuk opname.');
-                }
-            } else if (!this.stockInput.qty || Number(this.stockInput.qty) <= 0) {
-                return this.showToast('error', 'Error', 'Jumlah mutasi stok tidak valid.');
-            }
-
-            try {
-                await window.axios.post('/api/inventory/mutate', {
-                    sku: this.stockInput.id,
-                    type: this.stockType,
-                    qty: this.stockType === 'opname' ? null : Number(this.stockInput.qty),
-                    physical_stock: this.stockType === 'opname' ? Number(this.stockInput.physicalStock) : null,
-                    reason: this.stockType === 'keluar' ? this.stockInput.reason : (this.stockType === 'opname' ? 'Stok Opname' : 'restock'),
-                    supplier_name: this.stockType === 'masuk' ? (this.stockInput.supplierName || null) : null,
-                    exp_date: this.stockType === 'masuk' ? this.stockInput.expDate : null,
-                    user_name: this.cashierName || 'Kasir',
-                });
-                await this.syncData();
-                this.stockInput = { id: '', qty: '', physicalStock: '', reason: 'rusak', supplierName: '', expDate: '' };
-                this.stockExpDay = '';
-                this.stockExpMonth = '';
-                this.stockExpYear = String(new Date().getFullYear());
-                this.showToast('success', 'Tersimpan', 'Mutasi stok berhasil diupdate.');
-            } catch (err) {
-                this.showToast('error', 'Gagal Update Stok', extractApiError(err));
-            }
-        },
-
         openVoidModal(order) {
             this.voidTarget = order;
             this.voidReason = '';
@@ -981,48 +929,6 @@ export function registerSkinposPortals(Alpine) {
                 totalSpent,
             };
         },
-
-        handleDownloadPDF() {
-            if (this.orders.length === 0) return this.showToast('error', 'Kosong', 'Belum ada data transaksi untuk dicetak.');
-            printOrdersReportHtml(this.orders, this.settings?.clinic_name || 'ESTHETIC ROSEREVE JAPAN');
-            this.showToast('success', 'Cetak PDF', 'Tab laporan siap cetak PDF telah dibuka.');
-        },
-
-        handleDownloadExcel() {
-            if (this.orders.length === 0) return this.showToast('error', 'Kosong', 'Belum ada data transaksi untuk diunduh.');
-            let csv = '\uFEFFNo,Order ID,Waktu,Status,Member,Metode Bayar,Item,Qty,Harga Satuan,Subtotal Item,Diskon,Pajak,Grand Total\n';
-            let rowNum = 1;
-            this.orders.forEach((order) => {
-                (order.items || []).forEach((it, idx) => {
-                    const st = order.status === 'completed' ? 'Selesai' : order.status === 'pending' ? 'Open Bill' : order.status === 'pending_void' ? 'Menunggu Batal' : 'Dibatalkan';
-                    csv += [
-                        rowNum++,
-                        order.id,
-                        `${order.date || ''} ${order.time || ''}`.trim(),
-                        st,
-                        order.member ? order.member.name : 'Umum',
-                        order.paymentMethod || '-',
-                        `"${it.name} (${it.variant || 'Normal'})"`,
-                        it.qty,
-                        it.price,
-                        it.price * it.qty,
-                        idx === 0 ? order.discountAmount : 0,
-                        idx === 0 ? (order.taxAmount || 0) : 0,
-                        idx === 0 ? order.grandTotal : 0,
-                    ].join(',') + '\n';
-                });
-            });
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Rekap_SkinPOS_${new Date().toISOString().slice(0, 10)}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            this.showToast('success', 'Unduh Excel', 'Rekapitulasi Excel (.csv) berhasil diunduh.');
-        },
     }));
 
     Alpine.data('managerPortal', (initial) => ({
@@ -1039,8 +945,14 @@ export function registerSkinposPortals(Alpine) {
         staff: initial.staff || [],
 
         itemForm: { isEditing: false, sku: '', name: '', type: 'Produk', price: '', cost_price: '', stock: '', exp: '', travelPrice: '' },
+        stockType: 'masuk',
+        stockInput: { id: '', qty: '', physicalStock: '', reason: 'rusak', supplierName: '', expDate: '' },
+        showStockExpPicker: false,
+        stockExpDay: '',
+        stockExpMonth: '',
+        stockExpYear: String(new Date().getFullYear()),
         therapistForm: { name: '', specialty: '', commission_rate: 10 },
-        staffForm: { name: '', email: '', role: 'Cashier', password: '' },
+        staffForm: { name: '', username: '', role: 'Cashier', password: '' },
 
         voidPromptTarget: null,
         voidReasonInput: 'Dibatalkan sepihak oleh Manager',
@@ -1055,6 +967,18 @@ export function registerSkinposPortals(Alpine) {
                     this.syncData();
                 }
             }, 20000);
+
+            this.$watch('stockExpDay', () => this.syncStockExpFromPicker());
+            this.$watch('stockExpMonth', () => this.syncStockExpFromPicker());
+            this.$watch('stockExpYear', () => this.syncStockExpFromPicker());
+        },
+
+        syncStockExpFromPicker() {
+            if (this.stockExpDay && this.stockExpMonth && this.stockExpYear) {
+                this.stockInput.expDate = `${this.stockExpDay}/${this.stockExpMonth}/${this.stockExpYear}`;
+            } else {
+                this.stockInput.expDate = '';
+            }
         },
 
         async syncData() {
@@ -1202,12 +1126,27 @@ export function registerSkinposPortals(Alpine) {
             return Math.max(0, this.totalRevenue - this.vipSales);
         },
 
+        get vipOrderCount() {
+            return this.completedOrders.filter((o) => o.member).length;
+        },
+
+        get umumOrderCount() {
+            return Math.max(0, this.completedOrders.length - this.vipOrderCount);
+        },
+
+        get opnameSelectedItem() {
+            return this.inventory.find((i) => i.id === this.stockInput.id) || null;
+        },
+
         get aov() {
             return this.completedOrders.length > 0 ? Math.round(this.totalRevenue / this.completedOrders.length) : 0;
         },
 
         get topProducts() {
-            return [...this.inventory].sort((a, b) => (b.sold || 0) - (a.sold || 0)).slice(0, 5);
+            return [...this.inventory]
+                .filter((i) => (i.sold || 0) > 0)
+                .sort((a, b) => (b.sold || 0) - (a.sold || 0))
+                .slice(0, 5);
         },
 
         get criticalStockItems() {
@@ -1220,6 +1159,39 @@ export function registerSkinposPortals(Alpine) {
 
         get totalStockOut() {
             return this.stockLogs.filter((l) => l.type === 'keluar').reduce((s, l) => s + (Number(l.qty) || 0), 0);
+        },
+
+        async handleStockMutation() {
+            if (!this.stockInput.id) {
+                return this.showToast('error', 'Error', 'Silakan pilih item produk.');
+            }
+            if (this.stockType === 'opname') {
+                if (this.stockInput.physicalStock === '' || Number(this.stockInput.physicalStock) < 0) {
+                    return this.showToast('error', 'Error', 'Masukkan stok fisik aktual untuk opname.');
+                }
+            } else if (!this.stockInput.qty || Number(this.stockInput.qty) <= 0) {
+                return this.showToast('error', 'Error', 'Jumlah mutasi stok tidak valid.');
+            }
+
+            try {
+                await window.axios.post('/api/inventory/mutate', {
+                    sku: this.stockInput.id,
+                    type: this.stockType,
+                    qty: this.stockType === 'opname' ? null : Number(this.stockInput.qty),
+                    physical_stock: this.stockType === 'opname' ? Number(this.stockInput.physicalStock) : null,
+                    reason: this.stockType === 'keluar' ? this.stockInput.reason : (this.stockType === 'opname' ? 'Stok Opname' : 'restock'),
+                    supplier_name: this.stockType === 'masuk' ? (this.stockInput.supplierName || null) : null,
+                    exp_date: this.stockType === 'masuk' ? this.stockInput.expDate : null,
+                });
+                await this.syncData();
+                this.stockInput = { id: '', qty: '', physicalStock: '', reason: 'rusak', supplierName: '', expDate: '' };
+                this.stockExpDay = '';
+                this.stockExpMonth = '';
+                this.stockExpYear = String(new Date().getFullYear());
+                this.showToast('success', 'Tersimpan', 'Mutasi stok & audit log berhasil diperbarui.');
+            } catch (err) {
+                this.showToast('error', 'Gagal Update Stok', extractApiError(err));
+            }
         },
 
         editItem(item) {
@@ -1321,7 +1293,7 @@ export function registerSkinposPortals(Alpine) {
             try {
                 await window.axios.post('/api/staff', this.staffForm);
                 await this.syncData();
-                this.staffForm = { name: '', email: '', role: 'Cashier', password: '' };
+                this.staffForm = { name: '', username: '', role: 'Cashier', password: '' };
                 this.showToast('success', 'Akun Dibuat', 'Karyawan baru bisa langsung login.');
             } catch (err) {
                 this.showToast('error', 'Gagal Buat Akun', extractApiError(err));
@@ -1424,8 +1396,13 @@ export function registerSkinposPortals(Alpine) {
         orders: initial.orders || [],
 
         newPromo: { name: '', type: 'Discount', discount_type: 'percent', value: '', min_purchase: '', valid_until: '', quota: '' },
+        promoFilter: 'all',
         broadcastSegment: 'all',
-        campaignMessage: 'Halo [Nama], nikmati promo spesial [Promo] dari Esthetic Rosereve Japan khusus untuk Anda bulan ini! Hubungi kami untuk reservasi.',
+        selectedPromoCode: (initial.promos && initial.promos.find((p) => p.status === 'Active')?.id) || (initial.promos?.[0]?.id || ''),
+        campaignMessage: 'Nikmati perawatan dan produk terbaik dari Esthetic Rosereve Japan bulan ini. Yuk reservasi jadwal Anda sekarang!',
+        sentWaPhones: [],
+        showAddMemberModal: false,
+        newMember: { name: '', phone: '', dob: '', discount: 10 },
         selectedMemberDetail: null,
         showLogoutConfirm: false,
         toast: null,
@@ -1447,6 +1424,9 @@ export function registerSkinposPortals(Alpine) {
                 this.members = d.members || [];
                 this.promos = d.promotions || [];
                 this.orders = d.orders || [];
+                if (!this.selectedPromoCode && this.promos.length > 0) {
+                    this.selectedPromoCode = (this.promos.find((p) => p.status === 'Active') || this.promos[0]).id;
+                }
             } catch {
                 // Silent polling fallback
             }
@@ -1461,35 +1441,61 @@ export function registerSkinposPortals(Alpine) {
         },
 
         formatRupiah,
+        formatDOB,
+
+        get activePromosCount() {
+            return this.promos.filter((p) => p.status === 'Active').length;
+        },
+
+        get filteredPromos() {
+            if (this.promoFilter === 'active') return this.promos.filter((p) => p.status === 'Active');
+            if (this.promoFilter === 'inactive') return this.promos.filter((p) => p.status !== 'Active');
+            return this.promos;
+        },
+
+        get rankedPromos() {
+            return [...this.promos].sort((a, b) => (b.usage || 0) - (a.usage || 0));
+        },
 
         get totalClaims() {
             return this.promos.reduce((s, p) => s + (p.usage || 0), 0);
         },
 
         get bestVoucher() {
-            const sorted = [...this.promos].sort((a, b) => (b.usage || 0) - (a.usage || 0));
+            const sorted = this.rankedPromos;
             return sorted[0] && sorted[0].usage > 0 ? sorted[0] : null;
         },
 
         get bestSellers() {
-            return [...this.inventory].sort((a, b) => (b.sold || 0) - (a.sold || 0)).slice(0, 3);
+            return [...this.inventory]
+                .filter((i) => (i.sold || 0) > 0)
+                .sort((a, b) => (b.sold || 0) - (a.sold || 0))
+                .slice(0, 3);
         },
 
         get deadStock() {
+            const bestIds = new Set(this.bestSellers.map((b) => b.id));
             return [...this.inventory]
-                .filter((i) => i.type === 'Produk' || i.type === 'Product')
+                .filter((i) => (i.type === 'Produk' || i.type === 'Product') && !bestIds.has(i.id))
                 .sort((a, b) => (a.sold || 0) - (b.sold || 0))
                 .slice(0, 3);
         },
 
         get targetMembers() {
-            if (this.broadcastSegment === 'all') return this.members;
-            const currentMonthStr = String(new Date().getMonth() + 1).padStart(2, '0');
-            return this.members.filter((m) => {
-                if (!m.dob) return false;
-                const parts = String(m.dob).split('-');
-                return parts[1] === currentMonthStr;
-            });
+            if (this.broadcastSegment === 'birthday') {
+                const currentMonthStr = String(new Date().getMonth() + 1).padStart(2, '0');
+                return this.members.filter((m) => {
+                    if (!m.dob) return false;
+                    return String(m.dob).split('-')[1] === currentMonthStr;
+                });
+            }
+            if (this.broadcastSegment === 'loyal') {
+                return this.members.filter((m) => this.isLoyalMember(m.phone));
+            }
+            if (this.broadcastSegment === 'inactive') {
+                return this.members.filter((m) => this.memberStats(m.phone).count <= 1);
+            }
+            return this.members;
         },
 
         memberStats(phone) {
@@ -1503,6 +1509,34 @@ export function registerSkinposPortals(Alpine) {
 
         isLoyalMember(phone) {
             return this.memberStats(phone).count >= 5;
+        },
+
+        openMemberDetail(member) {
+            const stats = this.memberStats(member.phone);
+            this.selectedMemberDetail = {
+                member,
+                ...stats,
+            };
+        },
+
+        async handleAddMember() {
+            if (!this.newMember.name || !this.newMember.phone || !this.newMember.dob) {
+                return this.showToast('error', 'Data Tidak Lengkap', 'Nama, No. HP, dan Tanggal Lahir wajib diisi.');
+            }
+            try {
+                await window.axios.post('/api/members', {
+                    name: this.newMember.name,
+                    phone: this.newMember.phone,
+                    dob: this.newMember.dob,
+                    discount: Number(this.newMember.discount),
+                });
+                await this.syncData();
+                this.newMember = { name: '', phone: '', dob: '', discount: 10 };
+                this.showAddMemberModal = false;
+                this.showToast('success', 'Berhasil', 'Anggota VIP baru berhasil ditambahkan.');
+            } catch (err) {
+                this.showToast('error', 'Gagal Simpan Member', extractApiError(err));
+            }
         },
 
         async handleAddPromo() {
@@ -1547,23 +1581,90 @@ export function registerSkinposPortals(Alpine) {
             }
         },
 
-        handleShareMultiWA() {
-            const msg = this.campaignMessage
-                .replace(/\[Nama\]/g, 'Kak')
-                .replace(/\[Promo\]/g, this.promos[0]?.name || 'Diskon Khusus');
-            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
-            this.showToast('success', 'Share WhatsApp', 'Silakan pilih kontak di WhatsApp Web untuk meneruskan pesan.');
+        applyCampaignTemplate(kind) {
+            if (kind === 'birthday') {
+                this.campaignMessage = 'Selamat ulang tahun! Khusus di bulan spesial ini, kami berikan penawaran spesial untuk perawatan favorit Anda di Esthetic Rosereve Japan.';
+            } else if (kind === 'retention') {
+                this.campaignMessage = 'Sudah lama tidak berkunjung ke Esthetic Rosereve Japan! Yuk manjakan kulit Anda lagi dengan penawaran khusus minggu ini.';
+            } else {
+                this.campaignMessage = 'Nikmati perawatan dan produk terbaik dari Esthetic Rosereve Japan bulan ini. Yuk reservasi jadwal Anda sekarang!';
+            }
+        },
+
+        get selectedPromoObj() {
+            if (!this.selectedPromoCode) return null;
+            return this.promos.find((p) => p.id === this.selectedPromoCode) || null;
+        },
+
+        get previewMemberName() {
+            return this.nextUnsentMember?.name || this.targetMembers[0]?.name || 'Pelanggan';
+        },
+
+        get nextUnsentMember() {
+            return this.targetMembers.find((m) => !this.sentWaPhones.includes(m.phone)) || null;
+        },
+
+        get sentInSegmentCount() {
+            return this.targetMembers.filter((m) => this.sentWaPhones.includes(m.phone)).length;
+        },
+
+        resetSentWa() {
+            this.sentWaPhones = [];
+            this.showToast('info', 'Status Direset', 'Semua daftar penerima siap dikirim ulang.');
+        },
+
+        buildCampaignText(memberName) {
+            const promo = this.selectedPromoObj;
+            const promoLabel = promo ? `${promo.name} (Kode: ${promo.id} • Potongan ${promo.value})` : '';
+            let text = String(this.campaignMessage || '').trim();
+
+            if (/\[Nama\]/i.test(text)) {
+                text = text.replace(/\[Nama\]/gi, memberName);
+            } else {
+                text = `Halo Kak ${memberName},\n\n${text}`;
+            }
+
+            if (promoLabel) {
+                if (/\[Promo\]/i.test(text)) {
+                    text = text.replace(/\[Promo\]/gi, promoLabel);
+                } else {
+                    text += `\n\nPromo Spesial: ${promoLabel}`;
+                }
+            } else {
+                text = text.replace(/\[Promo\]/gi, 'Promo Spesial');
+            }
+
+            return text;
+        },
+
+        async copyCampaignMessage() {
+            const text = this.buildCampaignText(this.previewMemberName);
+            try {
+                await navigator.clipboard.writeText(text);
+                this.showToast('success', 'Tersalin', 'Pesan & detail promo berhasil disalin ke clipboard.');
+            } catch {
+                this.showToast('info', 'Salin Manual', 'Silakan salin teks dari kotak pratinjau pesan.');
+            }
+        },
+
+        sendNextWaMember() {
+            const target = this.nextUnsentMember;
+            if (!target) {
+                return this.showToast('error', 'Daftar Kosong', 'Tidak ada anggota pada segmen ini.');
+            }
+            this.sendWaToMember(target);
         },
 
         sendWaToMember(member) {
-            const msg = this.campaignMessage
-                .replace(/\[Nama\]/g, member.name)
-                .replace(/\[Promo\]/g, this.promos[0]?.name || 'Diskon Khusus');
+            const msg = this.buildCampaignText(member.name);
             let phone = String(member.phone).replace(/\D/g, '');
             if (phone.startsWith('0')) phone = '62' + phone.slice(1);
             else if (!phone.startsWith('62')) phone = '62' + phone;
+            if (!this.sentWaPhones.includes(member.phone)) {
+                this.sentWaPhones.push(member.phone);
+            }
             window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(msg)}`, '_blank');
-            this.showToast('success', 'Terbuka', `WhatsApp Web terbuka untuk ${member.name}`);
+            this.showToast('success', 'WhatsApp Dibuka', `Mengirim pesan ke ${member.name} (${member.phone}).`);
         },
     }));
 }

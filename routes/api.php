@@ -27,7 +27,7 @@ Route::get('/health', function () {
     }
 });
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
@@ -43,7 +43,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/inventory/{item}', [ItemAPIController::class, 'destroy'])
         ->middleware('role:Manager');
     Route::post('/inventory/mutate', [ItemAPIController::class, 'mutateStock'])
-        ->middleware('role:Cashier,Manager');
+        ->middleware('role:Manager');
 
     Route::get('/members', [MemberAPIController::class, 'index']);
     Route::post('/members', [MemberAPIController::class, 'store'])
@@ -57,7 +57,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/promotions/{promotion}', [PromotionAPIController::class, 'destroy'])
         ->middleware('role:Marketing,Manager');
 
-    Route::get('/orders', [OrderAPIController::class, 'index']);
+    Route::get('/orders', [OrderAPIController::class, 'index'])
+        ->middleware('role:Cashier,Manager');
     Route::post('/orders', [OrderAPIController::class, 'store'])
         ->middleware('role:Cashier');
     Route::delete('/orders/{order}/open-bill', [OrderAPIController::class, 'cancelOpenBill'])
@@ -73,7 +74,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/orders/{order}/force-void', [OrderAPIController::class, 'forceVoid'])
         ->middleware('role:Manager');
 
-    Route::get('/shifts', [ShiftAPIController::class, 'index']);
+    Route::get('/shifts', [ShiftAPIController::class, 'index'])
+        ->middleware('role:Manager');
     Route::post('/shifts/open', [ShiftAPIController::class, 'open'])
         ->middleware('role:Cashier');
     Route::post('/shifts/close', [ShiftAPIController::class, 'close'])
@@ -101,5 +103,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/staff/{user}', [StaffAPIController::class, 'destroy'])
         ->middleware('role:Manager');
 
-    Route::get('/stock-logs', [StockLogAPIController::class, 'index']);
+    Route::get('/stock-logs', [StockLogAPIController::class, 'index'])
+        ->middleware('role:Manager');
 });

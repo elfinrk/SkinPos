@@ -14,23 +14,35 @@
 >
     <!-- SIDEBAR -->
     <aside class="bg-white flex flex-col h-full shrink-0 border-r border-slate-200 z-20 transition-all duration-200" :class="isSidebarOpen ? 'w-[250px]' : 'w-0 opacity-0 overflow-hidden border-none'">
-        <div class="h-20 flex items-center px-7 border-b border-slate-100 shrink-0 w-[250px]">
-            <div class="w-10 h-10 rounded-2xl bg-[#FF0055] flex items-center justify-center shadow-lg shadow-rose-500/20 mr-3 text-white font-black text-sm">MK</div>
-            <span class="font-extrabold text-slate-800 text-xl tracking-tight">Marketing<span class="text-[#FF0055]">.</span></span>
+        <div class="h-20 flex items-center px-6 border-b border-slate-100 shrink-0 w-[250px] gap-3">
+            <x-brand-logo variant="mark" />
+            <div>
+                <span class="font-extrabold text-slate-800 text-lg tracking-tight block leading-none">cemamut <span class="text-[#FF0055]">pos</span></span>
+                <span class="text-[8px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-1 block">Marketing Portal</span>
+            </div>
         </div>
 
         <nav class="flex-1 px-4 space-y-1.5 mt-6 overflow-y-auto w-[250px]">
             <p class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Menu Utama</p>
-            <button type="button" @click="activeTab = 'analytics'" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl font-bold text-sm" :class="activeTab === 'analytics' ? 'bg-[#FF0055] text-white shadow-md' : 'text-slate-500 hover:bg-slate-50'"><span>Analisis Bisnis</span></button>
-            <button type="button" @click="activeTab = 'promo'" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl font-bold text-sm" :class="activeTab === 'promo' ? 'bg-[#FF0055] text-white shadow-md' : 'text-slate-500 hover:bg-slate-50'"><span>Promo &amp; Bundling</span></button>
-            <button type="button" @click="activeTab = 'broadcast'" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl font-bold text-sm" :class="activeTab === 'broadcast' ? 'bg-[#FF0055] text-white shadow-md' : 'text-slate-500 hover:bg-slate-50'"><span>Hubungan Pelanggan</span></button>
-            <div class="pt-4 mt-4 border-t border-slate-100">
-                <a href="{{ route('profile.edit') }}" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-sm text-slate-500 hover:bg-slate-50"><span>Profil Akun</span></a>
-            </div>
+            <button type="button" @click="activeTab = 'analytics'" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl font-bold text-sm" :class="activeTab === 'analytics' ? 'bg-[#FF0055] text-white shadow-md' : 'text-slate-500 hover:bg-slate-50'">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5" /></svg>
+                <span>Analisis Bisnis</span>
+            </button>
+            <button type="button" @click="activeTab = 'promo'" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl font-bold text-sm" :class="activeTab === 'promo' ? 'bg-[#FF0055] text-white shadow-md' : 'text-slate-500 hover:bg-slate-50'">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" /></svg>
+                <span>Promo &amp; Bundling</span>
+            </button>
+            <button type="button" @click="activeTab = 'broadcast'" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl font-bold text-sm" :class="activeTab === 'broadcast' ? 'bg-[#FF0055] text-white shadow-md' : 'text-slate-500 hover:bg-slate-50'">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 0 1-.825-.242m9.345-8.334a2.126 2.126 0 0 0-.476-.095 48.64 48.64 0 0 0-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0 0 11.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155" /></svg>
+                <span>Hubungan Pelanggan</span>
+            </button>
         </nav>
 
         <div class="p-5 border-t border-slate-100 shrink-0 w-[250px]">
-            <button type="button" @click="showLogoutConfirm = true" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 text-sm font-bold"><span>Keluar</span></button>
+            <button type="button" @click="showLogoutConfirm = true" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 text-sm font-bold">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" /></svg>
+                <span>Keluar</span>
+            </button>
         </div>
     </aside>
 
@@ -48,9 +60,14 @@
             </div>
 
             <div class="flex items-center gap-3">
-                <button type="button" @click="syncData(); showToast('info', 'Sinkronisasi', 'Data diperbarui dari server.')" class="hidden sm:inline-flex px-3 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-600">Refresh</button>
-                <div class="flex items-center gap-2 bg-rose-50 border border-rose-100 pl-2.5 pr-3.5 py-1.5 rounded-full">
-                    <div class="w-7 h-7 rounded-full bg-[#FF0055] flex items-center justify-center text-white font-black text-xs shrink-0">MK</div>
+                <button type="button" @click="syncData(); showToast('info', 'Sinkronisasi', 'Data diperbarui dari server.')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-600">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
+                    <span>Refresh</span>
+                </button>
+                <div class="flex items-center gap-2 bg-rose-50 border border-rose-100 pl-2 pr-3.5 py-1.5 rounded-full">
+                    <div class="w-7 h-7 rounded-full bg-[#FF0055] flex items-center justify-center text-white shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46" /></svg>
+                    </div>
                     <div class="text-left hidden md:block">
                         <p class="text-[11px] font-black text-slate-800 leading-none">{{ auth()->user()->name }}</p>
                         <p class="text-[9px] font-bold text-slate-400 mt-0.5 leading-none">Marketing</p>
@@ -65,7 +82,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-7">
                     <div class="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm">
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Promo Aktif</p>
-                        <h3 class="text-2xl font-black text-slate-800"><span x-text="promos.length"></span> <span class="text-xs font-semibold text-slate-400">Kampanye</span></h3>
+                        <h3 class="text-2xl font-black text-slate-800"><span x-text="activePromosCount"></span> <span class="text-xs font-semibold text-slate-400" x-text="'/ ' + promos.length + ' Kampanye'"></span></h3>
                     </div>
                     <div class="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm">
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Total Anggota</p>
@@ -82,6 +99,9 @@
                         <h3 class="font-bold text-slate-800 text-sm mb-1">Paling Laris (Best Seller)</h3>
                         <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-5">Gunakan sebagai pancingan Bundle</p>
                         <div class="space-y-3">
+                            <template x-if="bestSellers.length === 0">
+                                <p class="text-xs font-bold text-slate-400 text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-200">Belum ada penjualan selesai — selesaikan transaksi di Kasir untuk melihat Best Seller.</p>
+                            </template>
                             <template x-for="(item, index) in bestSellers" :key="item.id">
                                 <div class="flex justify-between items-center p-4 bg-slate-50 border border-slate-100 rounded-2xl">
                                     <div class="flex items-center gap-3">
@@ -111,6 +131,40 @@
                                 </div>
                             </template>
                         </div>
+                    </div>
+                </div>
+                <div class="bg-white p-7 rounded-[2rem] border border-slate-200 shadow-sm mt-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-sm">Peringkat Performa Kampanye Voucher</h3>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Urutan berdasarkan jumlah klaim terbanyak di kasir</p>
+                        </div>
+                        <span class="text-[10px] font-black text-[#FF0055] bg-rose-50 px-3 py-1 rounded-full" x-text="totalClaims + ' Total Klaim'"></span>
+                    </div>
+                    <div class="space-y-3">
+                        <template x-if="rankedPromos.length === 0">
+                            <p class="text-xs font-bold text-slate-400 py-6 text-center">Belum ada promo terdaftar.</p>
+                        </template>
+                        <template x-for="(p, idx) in rankedPromos" :key="p.id">
+                            <div class="p-4 bg-slate-50 border border-slate-100 rounded-2xl">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-7 h-7 rounded-full bg-white text-xs font-black text-slate-600 flex items-center justify-center shadow-sm" x-text="'#' + (idx + 1)"></span>
+                                        <div>
+                                            <p class="text-xs font-extrabold text-slate-800" x-text="p.name + ' (' + p.id + ')'"></p>
+                                            <p class="text-[10px] font-bold text-slate-400" x-text="p.value + ' • ' + (p.valid_until ? 's/d ' + p.valid_until : 'Tanpa batas waktu')"></p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase" :class="p.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-200 text-slate-500'" x-text="p.status === 'Active' ? 'Aktif' : 'Nonaktif'"></span>
+                                        <span class="text-xs font-black text-[#FF0055]" x-text="(p.usage || 0) + (p.quota ? ' / ' + p.quota : '') + ' Klaim'"></span>
+                                    </div>
+                                </div>
+                                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-[#FF0055] rounded-full" :style="'width:' + (totalClaims > 0 ? Math.max(4, Math.round(((p.usage || 0) / totalClaims) * 100)) : 0) + '%'"></div>
+                                </div>
+                            </div>
+                        </template>
                     </div>
                 </div>
             </div>
@@ -191,9 +245,16 @@
                     </div>
 
                     <div class="flex-1 bg-white rounded-[2rem] border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                        <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-white">
-                            <h3 class="font-extrabold text-slate-800 text-sm">Daftar Promo Aktif</h3>
-                            <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full uppercase">Aktif</span>
+                        <div class="p-6 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3 bg-white">
+                            <div class="flex items-center gap-3">
+                                <h3 class="font-extrabold text-slate-800 text-sm">Daftar Kampanye Promo</h3>
+                                <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full uppercase" x-text="activePromosCount + ' Aktif'"></span>
+                            </div>
+                            <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl">
+                                <button type="button" @click="promoFilter = 'all'" class="px-3 py-1 rounded-lg text-[10px] font-bold uppercase" :class="promoFilter === 'all' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500'">Semua</button>
+                                <button type="button" @click="promoFilter = 'active'" class="px-3 py-1 rounded-lg text-[10px] font-bold uppercase" :class="promoFilter === 'active' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-500'">Aktif</button>
+                                <button type="button" @click="promoFilter = 'inactive'" class="px-3 py-1 rounded-lg text-[10px] font-bold uppercase" :class="promoFilter === 'inactive' ? 'bg-white text-rose-500 shadow-sm' : 'text-slate-500'">Nonaktif</button>
+                            </div>
                         </div>
                         <div class="flex-1 overflow-y-auto">
                             <table class="w-full text-left">
@@ -206,7 +267,10 @@
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100 text-xs">
-                                    <template x-for="p in promos" :key="p.id">
+                                    <template x-if="filteredPromos.length === 0">
+                                        <tr><td colspan="4" class="text-center py-10 font-bold text-slate-400 uppercase">Tidak ada promo di filter ini.</td></tr>
+                                    </template>
+                                    <template x-for="p in filteredPromos" :key="p.id">
                                         <tr class="hover:bg-slate-50">
                                             <td class="px-6 py-4">
                                                 <p class="font-bold text-slate-800" x-text="p.name"></p>
@@ -232,34 +296,73 @@
 
             <!-- TAB 3: CRM & BROADCAST -->
             <div x-show="activeTab === 'broadcast'" x-cloak class="h-full p-6 lg:p-8 flex flex-col lg:flex-row gap-6 bg-[#F4F7FA] overflow-y-auto">
-                <div class="w-full lg:w-[370px] shrink-0">
-                    <div class="bg-white p-7 rounded-[2rem] border border-slate-200 shadow-sm space-y-5">
-                        <h3 class="font-extrabold text-slate-800 text-sm uppercase tracking-widest">Komposer Pesan</h3>
-                        <div>
-                            <label class="text-[10px] font-bold text-slate-400 uppercase mb-2 block">Sasaran Pelanggan</label>
-                            <select x-model="broadcastSegment" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs font-bold bg-[#FAFAFA]">
-                                <option value="all" x-text="'Semua Anggota VIP (' + members.length + ' Orang)'"></option>
-                                <option value="birthday">Ulang Tahun Bulan Ini</option>
-                            </select>
+                <div class="w-full lg:w-[400px] shrink-0">
+                    <div class="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-extrabold text-slate-800 text-sm uppercase tracking-widest">Komposer Pesan WA</h3>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-bold text-slate-400" x-text="sentInSegmentCount + '/' + targetMembers.length + ' Terkirim'"></span>
+                                <button x-show="sentInSegmentCount > 0" type="button" @click="resetSentWa()" class="text-[9px] font-black text-[#FF0055] hover:underline uppercase">Reset</button>
+                            </div>
                         </div>
-                        <div>
-                            <label class="text-[10px] font-bold text-slate-400 uppercase mb-2 block">Isi Pesan Promosi</label>
-                            <textarea rows="5" x-model="campaignMessage" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs font-bold bg-[#FAFAFA] resize-none"></textarea>
-                            <p class="text-[9px] text-slate-400 font-semibold mt-1.5">* Gunakan <code class="bg-slate-100 px-1 rounded text-rose-500">[Nama]</code> &amp; <code class="bg-slate-100 px-1 rounded text-rose-500">[Promo]</code>.</p>
+
+                        <div class="grid grid-cols-1 gap-3">
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-400 uppercase mb-1.5 block">1. Target Pelanggan</label>
+                                <select x-model="broadcastSegment" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-[#FAFAFA]">
+                                    <option value="all" x-text="'Semua Anggota VIP (' + members.length + ' Orang)'"></option>
+                                    <option value="birthday">Ulang Tahun Bulan Ini</option>
+                                    <option value="loyal">Pelanggan Loyal (&ge; 5x Kunjungan)</option>
+                                    <option value="inactive">Pasif / Baru (0&ndash;1x Kunjungan)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-400 uppercase mb-1.5 block">2. Lampirkan Promo / Voucher</label>
+                                <select x-model="selectedPromoCode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-[#FAFAFA]">
+                                    <option value="">Tanpa Lampiran Voucher</option>
+                                    <template x-for="p in promos" :key="p.id">
+                                        <option :value="p.id" x-text="p.name + ' (' + p.id + ' • ' + p.value + ')'"></option>
+                                    </template>
+                                </select>
+                            </div>
                         </div>
-                        <button type="button" @click="handleShareMultiWA()" class="w-full py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-2xl font-black text-[11px] uppercase shadow-md">
-                            Bagikan Pesan (Share WA)
-                        </button>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="text-[10px] font-bold text-slate-400 uppercase">3. Template &amp; Isi Pesan</label>
+                                <div class="flex gap-1">
+                                    <button type="button" @click="applyCampaignTemplate('promo')" class="px-2 py-0.5 rounded-md bg-rose-50 text-[#FF0055] text-[9px] font-bold hover:bg-[#FF0055] hover:text-white">Promo</button>
+                                    <button type="button" @click="applyCampaignTemplate('birthday')" class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[9px] font-bold hover:bg-amber-500 hover:text-white">Ultah</button>
+                                    <button type="button" @click="applyCampaignTemplate('retention')" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[9px] font-bold hover:bg-slate-700 hover:text-white">Sapa</button>
+                                </div>
+                            </div>
+                            <textarea rows="3" x-model="campaignMessage" placeholder="Tulis pesan utama..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-[#FAFAFA] resize-none focus:bg-white focus:border-[#FF0055] outline-none"></textarea>
+                        </div>
+
+                        <div class="p-3.5 bg-emerald-50/70 border border-emerald-100 rounded-2xl">
+                            <p class="text-[9px] font-black text-emerald-700 uppercase tracking-widest mb-1.5" x-text="'Pratinjau Pesan (' + previewMemberName + ')'"></p>
+                            <p class="text-[11px] font-semibold text-slate-700 whitespace-pre-line leading-relaxed" x-text="buildCampaignText(previewMemberName)"></p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5 pt-1">
+                            <button type="button" @click="copyCampaignMessage()" class="py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl font-black text-[10px] uppercase">
+                                Salin Pesan
+                            </button>
+                            <button type="button" @click="sendNextWaMember()" :disabled="!nextUnsentMember" class="py-3 bg-emerald-500 hover:bg-emerald-600 disabled:bg-emerald-100 disabled:text-emerald-700 text-white rounded-2xl font-black text-[10px] uppercase shadow-md" x-text="nextUnsentMember ? 'Kirim WA: ' + nextUnsentMember.name.split(' ')[0] : (targetMembers.length > 0 ? 'Semua Terkirim ✓' : 'Kosong')"></button>
+                        </div>
                     </div>
                 </div>
 
                 <div class="flex-1 bg-white rounded-[2rem] border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                    <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-white">
+                    <div class="p-6 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3 bg-white">
                         <div>
                             <h3 class="font-extrabold text-slate-800 text-sm">Daftar Anggota Sasaran</h3>
-                            <p class="text-[10px] text-slate-400 font-bold uppercase mt-0.5" x-text="'Segmen: ' + (broadcastSegment === 'all' ? 'Semua VIP' : 'Ultah Bulan Ini')"></p>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase mt-0.5" x-text="'Segmen: ' + (broadcastSegment === 'all' ? 'Semua VIP' : broadcastSegment === 'birthday' ? 'Ultah Bulan Ini' : broadcastSegment === 'loyal' ? 'Pelanggan Loyal' : 'Pasif / Baru')"></p>
                         </div>
-                        <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full uppercase" x-text="targetMembers.length + ' Penerima'"></span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full uppercase" x-text="targetMembers.length + ' Penerima'"></span>
+                            <button type="button" @click="showAddMemberModal = true" class="px-3.5 py-2 bg-slate-800 hover:bg-[#FF0055] text-white text-[10px] font-bold uppercase rounded-xl">+ Member VIP</button>
+                        </div>
                     </div>
                     <div class="flex-1 overflow-y-auto">
                         <table class="w-full text-left">
@@ -288,8 +391,9 @@
                                         <td class="px-6 py-4 text-center">
                                             <span class="px-3 py-1 rounded-full text-[9px] font-black border uppercase" :class="isLoyalMember(m.phone) ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-blue-50 text-blue-600 border-blue-100'" x-text="isLoyalMember(m.phone) ? 'Loyal (Setia)' : 'Baru / Biasa'"></span>
                                         </td>
-                                        <td class="px-6 py-4 text-right">
-                                            <button type="button" @click="sendWaToMember(m)" class="px-3.5 py-2 bg-[#FF0055] hover:bg-[#D40048] text-white text-[10px] font-bold uppercase rounded-xl">Kirim WA</button>
+                                        <td class="px-6 py-4 text-right space-x-1.5">
+                                            <button type="button" @click="openMemberDetail(m)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold uppercase rounded-xl">Detail</button>
+                                            <button type="button" @click="sendWaToMember(m)" class="px-3.5 py-2 text-[10px] font-bold uppercase rounded-xl" :class="sentWaPhones.includes(m.phone) ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-[#FF0055] hover:bg-[#D40048] text-white'" x-text="sentWaPhones.includes(m.phone) ? 'Terkirim ✓' : 'Kirim WA'"></button>
                                         </td>
                                     </tr>
                                 </template>
@@ -300,6 +404,72 @@
             </div>
         </div>
     </main>
+
+    <!-- TAMBAH MEMBER VIP MODAL -->
+    <div x-show="showAddMemberModal" x-cloak class="fixed inset-0 bg-slate-900/60 z-[500] flex items-center justify-center p-4" @click="showAddMemberModal = false">
+        <div class="bg-white p-7 rounded-[2rem] w-full max-w-md shadow-2xl border border-slate-100" @click.stop>
+            <div class="flex justify-between items-center mb-5">
+                <h2 class="text-lg font-black text-slate-800">Tambah Anggota VIP Baru</h2>
+                <button type="button" @click="showAddMemberModal = false" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+            </div>
+            <form @submit.prevent="handleAddMember()" class="space-y-4">
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Nama Lengkap</label>
+                    <input type="text" x-model="newMember.name" required placeholder="Nama pelanggan" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">No. HP / WhatsApp</label>
+                        <input type="text" x-model="newMember.phone" required placeholder="08123456789" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Diskon VIP (%)</label>
+                        <input type="number" min="1" max="50" x-model="newMember.discount" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Tanggal Lahir</label>
+                    <input type="date" x-model="newMember.dob" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" @click="showAddMemberModal = false" class="flex-1 py-3 bg-slate-100 text-slate-500 font-bold text-xs uppercase rounded-xl">Batal</button>
+                    <button type="submit" class="flex-1 py-3 bg-[#FF0055] text-white font-bold text-xs uppercase rounded-xl shadow-md">Simpan Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DETAIL RIWAYAT MEMBER MODAL -->
+    <div x-show="selectedMemberDetail" x-cloak class="fixed inset-0 bg-slate-900/60 z-[500] flex items-center justify-center p-4" @click="selectedMemberDetail = null">
+        <div class="bg-white p-7 rounded-[2rem] w-full max-w-lg shadow-2xl border border-slate-100" @click.stop>
+            <div class="flex justify-between items-start mb-4 pb-3 border-b border-slate-100">
+                <div>
+                    <h2 class="text-lg font-black text-slate-800" x-text="selectedMemberDetail?.member?.name"></h2>
+                    <p class="text-xs font-bold text-slate-400" x-text="(selectedMemberDetail?.member?.phone || '') + ' • Lahir: ' + formatDOB(selectedMemberDetail?.member?.dob)"></p>
+                </div>
+                <span class="px-3 py-1 bg-rose-50 text-[#FF0055] rounded-full text-[10px] font-black" x-text="'Diskon VIP ' + Math.round((selectedMemberDetail?.member?.discount || 0) * 100) + '%'"></span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <div class="p-3 bg-slate-50 rounded-xl"><p class="text-[10px] font-bold text-slate-400 uppercase">Total Kunjungan</p><p class="text-base font-black text-slate-800" x-text="(selectedMemberDetail?.count || 0) + 'x'"></p></div>
+                <div class="p-3 bg-emerald-50 rounded-xl"><p class="text-[10px] font-bold text-emerald-600 uppercase">Total Belanja</p><p class="text-base font-black text-emerald-700" x-text="formatRupiah(selectedMemberDetail?.total || 0)"></p></div>
+            </div>
+            <div class="max-h-56 overflow-y-auto space-y-2 mb-5">
+                <template x-if="(selectedMemberDetail?.orders || []).length === 0">
+                    <p class="text-xs font-bold text-slate-400 text-center py-6">Belum ada riwayat transaksi selesai.</p>
+                </template>
+                <template x-for="ord in (selectedMemberDetail?.orders || [])" :key="ord.id">
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 flex justify-between items-center text-xs">
+                        <div>
+                            <p class="font-bold text-slate-800" x-text="ord.id"></p>
+                            <p class="text-[10px] text-slate-400" x-text="(ord.date || '') + ' ' + (ord.time || '')"></p>
+                        </div>
+                        <span class="font-black text-slate-800" x-text="formatRupiah(ord.grandTotal)"></span>
+                    </div>
+                </template>
+            </div>
+            <button type="button" @click="selectedMemberDetail = null" class="w-full py-3 bg-slate-800 text-white rounded-xl text-xs font-bold uppercase">Tutup</button>
+        </div>
+    </div>
 
     <!-- LOGOUT MODAL -->
     <div x-show="showLogoutConfirm" x-cloak class="fixed inset-0 bg-slate-900/60 z-[500] flex items-center justify-center p-4" @click="showLogoutConfirm = false">
