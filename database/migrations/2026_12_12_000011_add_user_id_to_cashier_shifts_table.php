@@ -10,7 +10,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('cashier_shifts', function (Blueprint $table) {
-            $table->foreignId('user_id')->nullable()->after('id')->constrained('users')->nullOnDelete();
+            if (Schema::getConnection()->getDriverName() === 'sqlite') {
+                // Avoid table-rebuild foreign key ALTER on older SQLite runtimes (e.g. vercel-php)
+                $table->unsignedBigInteger('user_id')->nullable()->index();
+            } else {
+                $table->foreignId('user_id')->nullable()->after('id')->constrained('users')->nullOnDelete();
+            }
         });
 
         // Retire any legacy shared open shift rows without user ownership
@@ -28,7 +33,12 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('cashier_shifts', function (Blueprint $table) {
-            $table->dropConstrainedForeignId('user_id');
+            if (Schema::getConnection()->getDriverName() === 'sqlite') {
+                $table->dropIndex(['user_id']);
+                $table->dropColumn('user_id');
+            } else {
+                $table->dropConstrainedForeignId('user_id');
+            }
         });
     }
 };

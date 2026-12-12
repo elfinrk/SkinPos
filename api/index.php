@@ -90,8 +90,13 @@ if ($dbConnection === 'sqlite' && $dbPath !== ':memory:') {
     }
 
     if ($needsFile || ! $hasUsers) {
-        $console->call('migrate', ['--force' => true]);
-        $console->call('db:seed', ['--force' => true]);
+        try {
+            $console->call('migrate', ['--force' => true]);
+            $console->call('db:seed', ['--force' => true]);
+        } catch (Throwable $e) {
+            error_log('SKINPOS_BOOT_ERR: '.substr($e->getMessage(), 0, 500).' @ '.basename($e->getFile()).':'.$e->getLine());
+            throw $e;
+        }
     }
 }
 
