@@ -3,6 +3,8 @@
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 define('LARAVEL_START', microtime(true));
 
@@ -66,15 +68,28 @@ $dbConnection = $_ENV['DB_CONNECTION'] ?? $_SERVER['DB_CONNECTION'] ?? getenv('D
 $dbPath = $_ENV['DB_DATABASE'] ?? $_SERVER['DB_DATABASE'] ?? getenv('DB_DATABASE') ?: '/tmp/database.sqlite';
 
 if ($dbConnection === 'sqlite' && $dbPath !== ':memory:') {
-    $needsBootstrap = ! file_exists($dbPath) || filesize($dbPath) === 0;
-    if ($needsBootstrap) {
-        $dir = dirname($dbPath);
-        if (! is_dir($dir)) {
-            mkdir($dir, 0755, true);
-        }
-        touch($dbPath);
+    $dir = dirname($dbPath);
+    if (! is_dir($dir)) {
+        mkdir($dir, 0755, true);
+    }
 
-        $console = $app->make(Kernel::class);
+    $needsFile = ! file_exists($dbPath) || filesize($dbPath) === 0;
+    if ($needsFile) {
+        touch($dbPath);
+    }
+
+    // Boot console kernel once to inspect schema and auto-migrate/seed if empty or incomplete
+    $console = $app->make(Kernel::class);
+    $console->bootstrap();
+
+    $hasUsers = false;
+    try {
+        $hasUsers = Schema::hasTable('users') && DB::table('users')->count() > 0;
+    } catch (Throwable $e) {
+        $hasUsers = false;
+    }
+
+    if ($needsFile || ! $hasUsers) {
         $console->call('migrate', ['--force' => true]);
         $console->call('db:seed', ['--force' => true]);
     }

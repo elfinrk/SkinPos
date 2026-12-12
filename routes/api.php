@@ -13,6 +13,7 @@ use App\Http\Controllers\API\SyncAPIController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 
 Route::get('/health', function () {
     try {
@@ -21,6 +22,7 @@ Route::get('/health', function () {
         return response()->json([
             'ok' => true,
             'database' => config('database.connections.'.config('database.default').'.database'),
+            'users_count' => Schema::hasTable('users') ? DB::table('users')->count() : -1,
         ]);
     } catch (Throwable $e) {
         return response()->json(['ok' => false, 'error' => $e->getMessage()], 500);
