@@ -1,59 +1,124 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Cemamut POS — SkinPOS (Esthetic Rosereve Japan)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi **Point of Sale (POS)** berbasis web yang dirancang khusus untuk operasional klinik dan salon kecantikan **Esthetic Rosereve Japan**. Aplikasi ini mengintegrasikan transaksi kasir, manajemen shift per staf, inventaris dan audit stok, pengawasan manajerial, serta kampanye promosi & CRM WhatsApp dalam satu sistem terpadu berbasis peran (*role-based access control*).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Identitas Kelompok
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Nama Kelompok:** Kelompok 3 (POS)
+- **Mata Kuliah:** Pemrograman Web
+- **Program Studi:** S1 Teknologi Informasi
+- **Institusi:** Telkom University
+- **Tahun:** 2026
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Anggota Kelompok
 
-## Learning Laravel
+| No | Nama Lengkap | NIM | Akun Sistem | Peran di Demo |
+| :-: | :--- | :--- | :--- | :--- |
+| 1 | **Sahwa Fidya Azzahrah** | `103032400019` | `sahwa` | Cashier |
+| 2 | **Elberth Natan Pratama Limbong** | `103032400020` | `elberth` | Marketing |
+| 3 | **Elfin Ridha Kresno** | `103032400071` | `elfin` | Manager |
+| 4 | **Naura Zulfa Azizah** | `103032400103` | `naura` | Manager |
+| 5 | **Henny Silvia Simbolon** | `103032400147` | `henny` | Cashier |
+| 6 | **Kayla Azhwa Athalla** | `103032430028` | `kayla` | Marketing |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Tautan Proyek
 
-## Laravel Sponsors
+- **Live Demo (Vercel):** https://skin-pos.vercel.app
+- **Repository GitHub:** https://github.com/elfinrk/SkinPos
+- **Dokumen Integrasi:** [Integrasi Framework_Kelompok3POS.pdf](./Integrasi%20Framework_Kelompok3POS.pdf)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+> **Catatan Deployment Vercel:** Demo production di Vercel berjalan menggunakan SQLite ephemeral (`/tmp/database.sqlite`) tanpa database eksternal sehingga siap langsung dipakai untuk QA/QC; data demo akan ter-reset ke data awal seeder saat container serverless mengalami *cold start*.
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Akun Login Demo (QA / QC)
 
-## Contributing
+Login menggunakan **Username** dan **Kata Sandi** pada halaman `/login`:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Peran | Username | Kata Sandi | Portal Tujuan |
+| :--- | :--- | :--- | :--- |
+| **Manager** | `elfin`, `naura` | `manager123` | `/manager` |
+| **Cashier** | `sahwa`, `henny` | `cashier123` | `/cashier` |
+| **Marketing** | `elberth`, `kayla` | `marketing123` | `/marketing` |
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Fitur Utama per Modul
 
-## Security Vulnerabilities
+### 1. Modul Kasir (`/cashier`)
+- **Terminal POS Real-Time:** Pencarian produk/layanan cepat dan filter kategori (`Semua`, `Produk`, `Layanan`), dukungan varian harga (misal *Travel Size*), serta proteksi otomatis untuk produk kedaluwarsa (*expired*) dan stok habis.
+- **Diskon & Keanggotaan VIP:** Verifikasi anggota VIP melalui nomor HP dengan diskon otomatis, dukungan diskon manual berbasis persentase (`%`), serta validasi voucher promo.
+- **Pembayaran Fleksibel & Open Bill:** Mendukung pembayaran *Cash*, *QRIS*, *Debit*, *Lainnya*, maupun kombinasi *Split Payment*, penugasan terapis, perhitungan pajak & *service charge*, serta tahan transaksi (*Open Bill*) selama pelanggan menjalani perawatan.
+- **Manajemen Shift & Kas Laci:** Shift terisolasi per akun kasir yang sedang login, pencatatan Modal Awal serta Kas Masuk / Kas Keluar (*petty cash*), hingga rekonsiliasi saat Tutup Shift.
+- **Kontrol SOP:** Kasir hanya memiliki akses *Cek Stok* (*read-only*), pengajuan permintaan *void* ke Manager, serta cetak struk transaksi.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 2. Modul Manager (`/manager`)
+- **Analisis Bisnis & Laba Kotor:** Ringkasan Penjualan Bersih, Laba Kotor (berbasis HPP), Rata-rata Transaksi (*AOV*), Total Komisi Terapis, kontribusi Layanan vs Produk, serta **Segmentasi Demografi Pelanggan** (*VIP Member* vs *Pelanggan Umum*).
+- **Master Produk & Audit Stok:** Pengelolaan katalog produk/layanan (harga jual, HPP, varian, tanggal kedaluwarsa) serta mutasi stok masuk, keluar, dan stok opname yang eksklusif hanya untuk Manager.
+- **Live Antrean & Persetujuan Void:** Pantau *Open Bill* aktif, setujui atau tolak permintaan *void* kasir, serta lakukan *Force Void* sepihak dengan pengembalian stok otomatis.
+- **Laporan & Ekspor Data:** Riwayat transaksi lengkap dengan ekspor PDF (cetak laporan) dan Excel/CSV, plus rekap Laporan Shift Kasir per periode.
+- **Manajemen Staf & Pengaturan Klinik:** Kelola akun karyawan (`Cashier` dan `Marketing`), daftar terapis beserta tarif komisi, nama/alamat klinik, pajak PPN, dan *service charge*.
 
-## License
+### 3. Modul Marketing (`/marketing`)
+- **Analisis Produk & Kampanye:** Rekomendasi *Best Seller* untuk materi *bundling*, deteksi *Stok Mati / Tidak Laku* untuk diberi promo diskon, serta peringkat performa voucher berdasarkan jumlah klaim di kasir.
+- **Promo & Bundling:** Pembuatan, filter status (`Semua`, `Aktif`, `Nonaktif`), aktivasi, dan penghapusan kampanye promo maupun kuota voucher.
+- **Hubungan Pelanggan (CRM WhatsApp):** Segmentasi anggota (`Semua VIP`, `Loyal`, `Pasif / Baru`, `Ultah Bulan Ini`), komposer pesan WA dengan template (`Promo`, `Ultah`, `Sapa`), lampiran promo otomatis, pratinjau pesan personal per anggota, salin pesan, serta pelacakan status pengiriman.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## Teknologi yang Digunakan
+
+- **Backend:** PHP `^8.2`, Laravel `^12.0`, Laravel Breeze `^2.4`, Laravel Sanctum `^4.0`
+- **Frontend:** Blade Templates, Tailwind CSS, Alpine.js, Axios, Vite `^7.0`
+- **Database:** MySQL / MariaDB (pengembangan lokal) & SQLite (testing & demo serverless Vercel)
+- **Pengujian & Kualitas Kode:** Pest PHP `^3.8` & Laravel Pint `^1.24`
+- **Deployment:** Vercel (`vercel-php@0.7.4`)
+
+---
+
+## Menjalankan Proyek Secara Lokal
+
+1. **Clone repository & masuk ke direktori proyek**
+   ```bash
+   git clone https://github.com/elfinrk/SkinPos.git
+   cd SkinPos
+   ```
+
+2. **Install dependensi PHP & JavaScript**
+   ```bash
+   composer install
+   npm install
+   ```
+
+3. **Siapkan file environment**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan konfigurasi database (`DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) pada `.env` jika menggunakan MySQL/MariaDB lokal.
+
+4. **Jalankan migrasi & seeder**
+   ```bash
+   php artisan migrate --seed
+   ```
+
+5. **Build asset frontend & jalankan server**
+   ```bash
+   npm run build
+   php artisan serve
+   ```
+   Atau jalankan mode development dengan Vite *hot reload*:
+   ```bash
+   npm run dev
+   php artisan serve
+   ```
+
+6. **Menjalankan pengujian & pengecekan gaya kode**
+   ```bash
+   php artisan test
+   php ./vendor/bin/pint --test
+   ```
