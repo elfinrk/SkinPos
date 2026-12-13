@@ -14,14 +14,14 @@ Aplikasi **Point of Sale (POS)** berbasis web yang dirancang khusus untuk operas
 
 ### Anggota Kelompok
 
-| No | Nama Lengkap | NIM | Akun Sistem | Peran di Demo |
-| :-: | :--- | :--- | :--- | :--- |
-| 1 | **Sahwa Fidya Azzahrah** | `103032400019` | `sahwa` | Cashier |
-| 2 | **Elberth Natan Pratama Limbong** | `103032400020` | `elberth` | Marketing |
-| 3 | **Elfin Ridha Kresno** | `103032400071` | `elfin` | Manager |
-| 4 | **Naura Zulfa Azizah** | `103032400103` | `naura` | Manager |
-| 5 | **Henny Silvia Simbolon** | `103032400147` | `henny` | Cashier |
-| 6 | **Kayla Azhwa Athalla** | `103032430028` | `kayla` | Marketing |
+| No | Nama Lengkap | NIM |
+| :-: | :--- | :--- |
+| 1 | **Sahwa Fidya Azzahrah** | `103032400019` |
+| 2 | **Elberth Natan Pratama Limbong** | `103032400020` |
+| 3 | **Elfin Ridha Kresno** | `103032400071` |
+| 4 | **Naura Zulfa Azizah** | `103032400103` |
+| 5 | **Henny Silvia Simbolon** | `103032400147` |
+| 6 | **Kayla Azhwa Athalla** | `103032430028` |
 
 ---
 
@@ -31,19 +31,7 @@ Aplikasi **Point of Sale (POS)** berbasis web yang dirancang khusus untuk operas
 - **Repository GitHub:** https://github.com/elfinrk/SkinPos
 - **Dokumen Integrasi:** [Integrasi Framework_Kelompok3POS.pdf](./Integrasi%20Framework_Kelompok3POS.pdf)
 
-> **Catatan Deployment Vercel:** Demo production di Vercel berjalan menggunakan SQLite ephemeral (`/tmp/database.sqlite`) tanpa database eksternal sehingga siap langsung dipakai untuk QA/QC; data demo akan ter-reset ke data awal seeder saat container serverless mengalami *cold start*.
-
----
-
-## Akun Login Demo (QA / QC)
-
-Login menggunakan **Username** dan **Kata Sandi** pada halaman `/login`:
-
-| Peran | Username | Kata Sandi | Portal Tujuan |
-| :--- | :--- | :--- | :--- |
-| **Manager** | `elfin`, `naura` | `manager123` | `/manager` |
-| **Cashier** | `sahwa`, `henny` | `cashier123` | `/cashier` |
-| **Marketing** | `elberth`, `kayla` | `marketing123` | `/marketing` |
+> **Catatan Deployment Vercel:** Demo production di Vercel berjalan menggunakan SQLite ephemeral (`/tmp/database.sqlite`) tanpa database eksternal sehingga siap langsung dipakai untuk pengujian; data demo akan ter-reset ke data awal seeder saat container serverless mengalami *cold start*.
 
 ---
 
